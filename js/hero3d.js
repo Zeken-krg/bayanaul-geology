@@ -222,31 +222,56 @@ import { OrbitControls } from './vendor/three/OrbitControls.js';
     group.add(clod);
   }
 
-  /* ---------- скважина: труба-обсадка + бур, который едет вниз к воде ---------- */
+  /* ---------- скважина: настоящая металлическая штанга с долотом, которая
+     реально выдвигается вниз по мере бурения (не статичная труба) ---------- */
   const DRILL_TOP_Y = 1.28;     // точка входа в грунт
   const DRILL_BOTTOM_Y = -1.14; // водоносный слой
-  // прозрачная обсадная труба — сквозь неё видно, как бур идёт вниз
-  const pipe = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.1, 0.1, DRILL_TOP_Y - DRILL_BOTTOM_Y, 20, 1, true),
-    new THREE.MeshStandardMaterial({ color: 0xcfe0ea, metalness: .1, roughness: .25, transparent: true, opacity: 0.3, side: THREE.DoubleSide })
-  );
-  // труба и бур стоят ПЕРЕД гр. «окном»-разрезом (блок — сплошной короб, поэтому
-  // всё, что должно быть видно, монтируется снаружи грани, а не в её толще)
-  const PIPE_Z = 1.1;
-  pipe.position.set(0, (DRILL_TOP_Y + DRILL_BOTTOM_Y) / 2, PIPE_Z); group.add(pipe);
-  // сам бур — яркий, контрастный, виден сквозь прозрачную трубу на любой глубине
+  const PIPE_Z = 1.1; // буровая стоит ПЕРЕД гранью-«окном» (блок — сплошной короб)
+
+  // текстура штанги: стальной металл с резьбовыми муфтами через равные промежутки
+  function rodTexture() {
+    const c = document.createElement('canvas'); c.width = 64; c.height = 512;
+    const ctx = c.getContext('2d');
+    const g = ctx.createLinearGradient(0, 0, 64, 0);
+    g.addColorStop(0, '#7c8288'); g.addColorStop(0.5, '#c4cad0'); g.addColorStop(1, '#6a7076');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, 64, 512);
+    // муфты-соединения штанги через равные интервалы
+    ctx.fillStyle = 'rgba(30,34,38,.55)';
+    for (let y = 0; y < 512; y += 128) ctx.fillRect(0, y, 64, 14);
+    const tex = new THREE.CanvasTexture(c); tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping; return tex;
+  }
+  const rodTex = rodTexture();
+  // штанга — непрозрачный металл, длина меняется каждый кадр (выдвигается вниз)
+  const rodMat = new THREE.MeshPhysicalMaterial({ map: rodTex, metalness: .85, roughness: .3, clearcoat: .4, clearcoatRoughness: .3 });
+  const ROD_BASE_H = 1;
+  const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.052, ROD_BASE_H, 16), rodMat);
+  rod.position.z = PIPE_Z; group.add(rod);
+
+  // долото — узнаваемое трёхшарошечное долото: конус + 3 выступающие «шарошки»
   const bitGroup = new THREE.Group();
   bitGroup.position.set(0, DRILL_TOP_Y, PIPE_Z);
-  const bit = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.19, 16), new THREE.MeshStandardMaterial({ color: 0xf2a73a, metalness: .55, roughness: .35 }));
-  bitGroup.add(bit);
-  const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.082, 0.065, 16), new THREE.MeshStandardMaterial({ color: 0xe9e4d8, metalness: .6, roughness: .3 }));
-  collar.position.y = 0.12; bitGroup.add(collar);
+  const bitMat = new THREE.MeshPhysicalMaterial({ color: 0x8b8f93, metalness: .9, roughness: .22, clearcoat: .5, clearcoatRoughness: .25 });
+  const bitDarkMat = new THREE.MeshPhysicalMaterial({ color: 0x686d72, metalness: .85, roughness: .32 });
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.07, 0.1, 14), bitMat);
+  body.position.y = 0.09; bitGroup.add(body);
+  for (let i = 0; i < 3; i++) {
+    const a = (i / 3) * Math.PI * 2;
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(0.052, 0.13, 10), bitDarkMat);
+    cone.position.set(Math.cos(a) * 0.045, -0.02, Math.sin(a) * 0.045);
+    cone.rotation.x = Math.PI * 0.92;
+    cone.rotation.z = Math.cos(a) * 0.5; cone.rotation.y = a;
+    bitGroup.add(cone);
+  }
   group.add(bitGroup);
   const dustRing = new THREE.Mesh(
     new THREE.TorusGeometry(0.16, 0.024, 8, 20),
     new THREE.MeshStandardMaterial({ color: 0x6b5636, transparent: true, opacity: 0.55, roughness: 1 })
   );
   dustRing.rotation.x = Math.PI / 2; dustRing.position.set(0, DRILL_TOP_Y + 0.03, PIPE_Z); group.add(dustRing);
+  // точечный свет у долота — едет вместе с ним на любой глубине, чтобы
+  // металл всегда читался бликом, а не терялся в тени
+  const bitLight = new THREE.PointLight(0xfff6e8, 0.55, 0.55);
+  bitLight.position.set(0.1, -0.02, 0.14); bitGroup.add(bitLight);
 
   const rig = new THREE.Group();
   rig.add(new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.13, 0.28), new THREE.MeshStandardMaterial({ color: 0x2b2f33 })));
@@ -315,11 +340,12 @@ import { OrbitControls } from './vendor/three/OrbitControls.js';
     g.userData.legL = legL; g.userData.legR = legR;
     return g;
   }
-  // маршруты «туда-обратно» целиком внутри площадки (±PLAT), люди всегда в кадре
+  // люди ходят по нескольким точкам петлёй (как реально ходят по площадке —
+  // туда, постоял, дальше), а не механически взад-вперёд по прямой
   const people = [
-    { obj: person(0xe31e24), from: [-0.6, 1.33, -0.45], to: [0.55, 1.33, -0.1], period: 7.5, off: 0 },
-    { obj: person(0x2b2f33), from: [-0.5, 1.33, 0.5], to: [0.3, 1.33, 0.7], period: 8.4, off: 2.1 },
-    { obj: person(0xf2efe9), from: [0.15, 1.33, -0.6], to: [0.68, 1.33, 0.12], period: 6.6, off: 4.3 },
+    { obj: person(0xe31e24), pts: [[-0.6, -0.45], [0.1, -0.6], [0.55, -0.15], [0.05, 0.05]], period: 15, off: 0, pause: 0.22 },
+    { obj: person(0x2b2f33), pts: [[-0.5, 0.5], [-0.1, 0.65], [0.35, 0.55], [0.2, 0.15]], period: 17, off: 5.5, pause: 0.25 },
+    { obj: person(0xf2efe9), pts: [[0.15, -0.55], [0.6, -0.3], [0.68, 0.15], [0.3, 0.3]], period: 13, off: 9, pause: 0.2 },
   ];
   people.forEach((p) => { group.add(p.obj); });
 
@@ -388,6 +414,11 @@ import { OrbitControls } from './vendor/three/OrbitControls.js';
       bitGroup.rotation.y = t * 6;
       dustRing.rotation.z = t * 0.8;
       dustRing.scale.setScalar(1 + Math.sin(t * 2.2) * 0.08);
+      // штанга реально выдвигается вниз вслед за долотом — от устья до текущей глубины
+      const rodLen = Math.max(0.02, DRILL_TOP_Y - bitY);
+      rod.scale.y = rodLen / ROD_BASE_H;
+      rod.position.y = DRILL_TOP_Y - rodLen / 2;
+      rodTex.repeat.y = rodLen * 3;
 
       // струя воды — видна и «течёт» только когда бур дошёл до водоносного слоя,
       // растёт вверх из скважины, как напорный фонтанчик
@@ -397,17 +428,28 @@ import { OrbitControls } from './vendor/three/OrbitControls.js';
       stream.scale.y = streamScaleY;
       stream.position.y = DRILL_BOTTOM_Y + (STREAM_H * streamScaleY) / 2;
 
-      // люди ходят туда-обратно внутри площадки — не выходят за край
+      // люди ходят петлёй по нескольким точкам внутри площадки — идут, на
+      // секунду задерживаются у точки, идут дальше (не выходят за край)
       people.forEach((p) => {
-        const [fx, fy, fz] = p.from, [tx, ty, tz] = p.to;
-        const raw = (Math.sin((t + p.off) * (2 * Math.PI / p.period)) + 1) / 2;
-        const k = raw * raw * (3 - 2 * raw);
-        p.obj.position.set(fx + (tx - fx) * k, fy, fz + (tz - fz) * k);
-        const dir = Math.cos((t + p.off) * (2 * Math.PI / p.period));
-        const heading = Math.atan2(tx - fx, tz - fz) + (dir < 0 ? Math.PI : 0);
-        p.obj.rotation.y = heading;
-        const stride = Math.sin(t * 9) * 0.22;
-        if (p.obj.userData.legL) { p.obj.userData.legL.rotation.x = stride; p.obj.userData.legR.rotation.x = -stride; }
+        const n = p.pts.length;
+        const segT = p.period / n;
+        const walk = 1 - p.pause; // доля сегмента, которая идёт на само движение
+        const loc = ((t + p.off) % p.period) / segT;
+        const idx = Math.floor(loc);
+        const f = loc - idx;
+        const a = p.pts[idx], b = p.pts[(idx + 1) % n];
+        const k = Math.max(0, Math.min(1, f / walk));
+        const ek = k * k * (3 - 2 * k);
+        const x = a[0] + (b[0] - a[0]) * ek, z = a[1] + (b[1] - a[1]) * ek;
+        p.obj.position.set(x, 1.33, z);
+        const moving = f < walk;
+        if (moving) {
+          p.obj.rotation.y = Math.atan2(b[0] - a[0], b[1] - a[1]);
+          const stride = Math.sin(t * 9) * 0.22;
+          if (p.obj.userData.legL) { p.obj.userData.legL.rotation.x = stride; p.obj.userData.legR.rotation.x = -stride; }
+        } else if (p.obj.userData.legL) {
+          p.obj.userData.legL.rotation.x *= 0.85; p.obj.userData.legR.rotation.x *= 0.85; // стоит на месте
+        }
       });
     }
     controls.update();
