@@ -21,6 +21,9 @@ import { OrbitControls } from './vendor/three/three-bundle.min.js';
   if (!gl) return; // нет WebGL — остаётся CSS-градиент
 
   const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // тени и окружение для бликов (металл штанги, блеск воды) — только на компьютере:
+  // на телефоне эта сцена и так на пределе (см. docs), не добавляем ей веса
+  const desktopQuality = window.matchMedia && window.matchMedia('(min-width: 821px) and (pointer: fine)').matches;
 
   const mount = document.createElement('div');
   mount.className = 'h3d';
@@ -34,15 +37,37 @@ import { OrbitControls } from './vendor/three/three-bundle.min.js';
   } catch (e) { mount.remove(); return; }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
+  if (desktopQuality) {
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  }
   mount.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
   camera.position.set(3.55, 2.85, 4.55);
 
+  // мягкое окружение (комната Three.js, процедурная — без скачивания HDRI) даёт
+  // настоящие блики на металле штанги/долота и глянец на воде вместо плоского
+  // цвета; на телефоне пропускаем — лишняя нагрузка ради детали, которая там
+  // всё равно мелкая
+  if (desktopQuality) {
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new THREE.RoomEnvironment(), 0.04).texture;
+    pmrem.dispose();
+  }
+
   scene.add(new THREE.AmbientLight(0xfff2e6, 0.78));
   const sun = new THREE.DirectionalLight(0xffe6c4, 1.05);
   sun.position.set(4, 6, 3);
+  if (desktopQuality) {
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(1024, 1024);
+    sun.shadow.camera.near = 1; sun.shadow.camera.far = 12;
+    sun.shadow.camera.left = -1.6; sun.shadow.camera.right = 1.6;
+    sun.shadow.camera.top = 2; sun.shadow.camera.bottom = -2;
+    sun.shadow.bias = -0.0018;
+  }
   scene.add(sun);
   const rim = new THREE.DirectionalLight(0xe31e24, 0.4);
   rim.position.set(-4, 2, -3);
@@ -264,7 +289,7 @@ import { OrbitControls } from './vendor/three/three-bundle.min.js';
   for (let i = 0; i < 9; i++) {
     const a = (i / 9) * Math.PI * 2 + Math.random() * 0.3;
     const r = 0.32 + Math.random() * 0.22;
-    const clod = new THREE.Mesh(new THREE.DodecahedronGeometry(0.035 + Math.random() * 0.045, 0), clodMat);
+    const clod = new THREE.Mesh(new THREE.DodecahedronGeometry(0.035 + Math.random() * 0.045, 1), clodMat);
     clod.position.set(Math.cos(a) * r, 1.33 + Math.random() * 0.03, 0.15 + Math.sin(a) * r);
     clod.rotation.set(Math.random() * 6, Math.random() * 6, Math.random() * 6);
     group.add(clod);
@@ -360,6 +385,26 @@ import { OrbitControls } from './vendor/three/three-bundle.min.js';
   stream.position.z = PIPE_Z;
   group.add(stream);
 
+  // настоящая водная гладь поверх нарисованного синего горизонта в разрезе: даёт
+  // живой блеск/рябь (окружение + анимированные блики) вместо плоского цвета —
+  // ровно то «чтоб вода красиво смотрелась», о чём просили
+  const waterSurfTex = waterTexture();
+  waterSurfTex.repeat.set(4, 1.4);
+  {
+    const SZB = 1024, BLOCK_H = 2.6, BLOCK_TOP = BLOCK_H / 2; // half-height, т.к. BoxGeometry центрирована
+    const [wy0, wy1] = KZ_BANDS[KZ_BANDS.length - 1]; // последний горизонт — вода
+    const yTop = BLOCK_TOP - (wy0 / SZB) * BLOCK_H;
+    const yBot = BLOCK_TOP - (wy1 / SZB) * BLOCK_H;
+    const waterSurfMat = new THREE.MeshPhysicalMaterial({
+      map: waterSurfTex, color: 0x2d7aa8, roughness: 0.1, metalness: 0,
+      clearcoat: 0.9, clearcoatRoughness: 0.08, transparent: true, opacity: 0.94,
+      emissive: 0x0b3350, emissiveIntensity: 0.12,
+    });
+    const waterSurf = new THREE.Mesh(new THREE.PlaneGeometry(2, yTop - yBot), waterSurfMat);
+    waterSurf.position.set(0, (yTop + yBot) / 2, 1.004); // чуть впереди грани-«окна», без z-fighting
+    group.add(waterSurf);
+  }
+
   /* ---------- машины УАЗ (фургон «буханка»): узнаваемый боксовый силуэт ---------- */
   function uaz(color) {
     const g = new THREE.Group();
@@ -424,6 +469,19 @@ import { OrbitControls } from './vendor/three/three-bundle.min.js';
   flag.position.set(-0.62, 1.57, -0.3); group.add(flag);
 
   group.position.y = -0.3;
+
+  // тени: блок отбрасывает/принимает, техника и люди отбрасывают — только на компьютере
+  // (см. desktopQuality выше); прозрачные вода/струя тени не отбрасывают, выглядит хуже
+  if (desktopQuality) {
+    group.traverse((o) => {
+      if (!o.isMesh) return;
+      o.castShadow = true;
+      o.receiveShadow = true;
+    });
+    stream.castShadow = false;
+    // waterSurf (последний добавленный в группу Mesh с PlaneGeometry воды) теней не даёт
+    group.children.forEach((o) => { if (o.isMesh && o.geometry && o.geometry.type === 'PlaneGeometry' && o.material && o.material.transparent) o.castShadow = false; });
+  }
 
   /* ---------- управление: тяни мышью/пальцем, чтобы крутить на 360° ---------- */
   const controls = new OrbitControls(camera, renderer.domElement);
@@ -508,6 +566,9 @@ import { OrbitControls } from './vendor/three/three-bundle.min.js';
       // струя воды — видна и «течёт» только когда бур дошёл до водоносного слоя,
       // растёт вверх из скважины, как напорный фонтанчик
       waterTex.offset.x = (waterTex.offset.x + 0.006 * (0.3 + flowing * 3)) % 1;
+      // водная гладь в разрезе — медленная самостоятельная рябь, не зависит от бурения
+      waterSurfTex.offset.x = (waterSurfTex.offset.x + 0.0013) % 1;
+      waterSurfTex.offset.y = Math.sin(t * 0.35) * 0.02;
       streamMat.opacity = flowing * 0.92;
       const streamScaleY = 0.18 + flowing * (0.75 + Math.sin(t * 10) * 0.05);
       stream.scale.y = streamScaleY;

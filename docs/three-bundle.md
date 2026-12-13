@@ -2,9 +2,10 @@
 
 Главная страница использует 3D-блок (`js/hero3d.js`) на Three.js. Вместо полного
 `three.module.min.js` (656 КБ) в репозитории лежит собственная сборка только тех
-классов Three.js, которые реально используются, плюс OrbitControls — получается
-~547 КБ вместо ~688 КБ (полный three.module.min.js + OrbitControls.js), экономия
-около 140 КБ на каждой загрузке главной страницы.
+классов Three.js, которые реально используются, плюс OrbitControls и окружение
+для бликов (PMREMGenerator/RoomEnvironment, только для desktopQuality) — получается
+~566 КБ вместо ~688 КБ (полный three.module.min.js + OrbitControls.js), экономия
+около 120 КБ на каждой загрузке главной страницы.
 
 ## Как пересобрать (например, если в hero3d.js понадобился новый класс THREE.*)
 
@@ -18,16 +19,19 @@
    npm install --no-audit --no-fund three @rollup/plugin-node-resolve rollup @rollup/plugin-terser
    ```
 3. Создать `entry.js` с именованным ре-экспортом ровно этих классов из `'three'`
-   (не `export * from 'three'` — это сломает tree-shaking) плюс OrbitControls:
+   (не `export * from 'three'` — это сломает tree-shaking) плюс OrbitControls и
+   окружение для бликов металла/воды (используется только когда `desktopQuality`
+   истинно — экран ≥821px и точный указатель мыши):
    ```js
    export {
      AmbientLight, BoxGeometry, CanvasTexture, CapsuleGeometry, ConeGeometry,
      CylinderGeometry, DirectionalLight, DodecahedronGeometry, DoubleSide, Group,
-     Mesh, MeshPhysicalMaterial, MeshStandardMaterial, PerspectiveCamera,
-     PlaneGeometry, PointLight, RepeatWrapping, SRGBColorSpace, Scene,
-     SphereGeometry, TorusGeometry, WebGLRenderer
+     Mesh, MeshPhysicalMaterial, MeshStandardMaterial, PCFSoftShadowMap,
+     PMREMGenerator, PerspectiveCamera, PlaneGeometry, PointLight, RepeatWrapping,
+     SRGBColorSpace, Scene, SphereGeometry, TorusGeometry, WebGLRenderer
    } from 'three';
    export { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+   export { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
    ```
    (список взят из шага 1 — обновить при необходимости)
 4. `rollup.config.mjs`:
