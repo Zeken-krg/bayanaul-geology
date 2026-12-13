@@ -333,7 +333,7 @@ import { OrbitControls } from './vendor/three/three-bundle.min.js';
   }
   group.add(bitGroup);
   const dustRing = new THREE.Mesh(
-    new THREE.TorusGeometry(0.16, 0.024, 8, 20),
+    new THREE.TorusGeometry(0.16, 0.024, 12, 28),
     new THREE.MeshStandardMaterial({ color: 0x6b5636, transparent: true, opacity: 0.55, roughness: 1 })
   );
   dustRing.rotation.x = Math.PI / 2; dustRing.position.set(0, DRILL_TOP_Y + 0.03, PIPE_Z); group.add(dustRing);
@@ -379,10 +379,10 @@ import { OrbitControls } from './vendor/three/three-bundle.min.js';
     windshield.position.set(0.22, 0.24, 0); windshield.rotation.z = -0.35; g.add(windshield);
     const grille = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.07, 0.14), darkMat);
     grille.position.set(0.32, 0.14, 0); g.add(grille);
-    const spare = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.018, 8, 16), darkMat);
+    const spare = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.018, 10, 24), darkMat);
     spare.position.set(-0.23, 0.18, 0); spare.rotation.y = Math.PI / 2; g.add(spare);
 
-    const wheelGeo = new THREE.CylinderGeometry(0.052, 0.052, 0.2, 12);
+    const wheelGeo = new THREE.CylinderGeometry(0.052, 0.052, 0.2, 20);
     const wheelMat = new THREE.MeshStandardMaterial({ color: 0x14161a, roughness: .8 });
     [[0.15, 0.052, 0.1], [0.15, 0.052, -0.1], [-0.15, 0.052, 0.1], [-0.15, 0.052, -0.1]].forEach((p) => {
       const w = new THREE.Mesh(wheelGeo, wheelMat);
@@ -398,11 +398,11 @@ import { OrbitControls } from './vendor/three/three-bundle.min.js';
   /* ---------- люди: ходят по площадке, не выходя за край ---------- */
   function person(color) {
     const g = new THREE.Group();
-    const legL = new THREE.Mesh(new THREE.CapsuleGeometry(0.014, 0.05, 4, 6), new THREE.MeshStandardMaterial({ color: 0x2b2f33 }));
+    const legL = new THREE.Mesh(new THREE.CapsuleGeometry(0.014, 0.05, 4, 10), new THREE.MeshStandardMaterial({ color: 0x2b2f33 }));
     const legR = legL.clone();
     legL.position.set(-0.014, 0.03, 0); legR.position.set(0.014, 0.03, 0);
     g.add(legL); g.add(legR);
-    const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.035, 0.09, 4, 8), new THREE.MeshStandardMaterial({ color }));
+    const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.035, 0.09, 4, 12), new THREE.MeshStandardMaterial({ color }));
     body.position.y = 0.1; g.add(body);
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.038, 10, 10), new THREE.MeshStandardMaterial({ color: 0xe9c9a0 }));
     head.position.y = 0.2; g.add(head);
@@ -418,7 +418,7 @@ import { OrbitControls } from './vendor/three/three-bundle.min.js';
   ];
   people.forEach((p) => { group.add(p.obj); });
 
-  const flagPole = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.3, 6), new THREE.MeshStandardMaterial({ color: 0xe8e3d8 }));
+  const flagPole = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.3, 10), new THREE.MeshStandardMaterial({ color: 0xe8e3d8 }));
   flagPole.position.set(-0.7, 1.45, -0.3); group.add(flagPole);
   const flag = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.1), new THREE.MeshStandardMaterial({ color: 0xe31e24, side: THREE.DoubleSide }));
   flag.position.set(-0.62, 1.57, -0.3); group.add(flag);
