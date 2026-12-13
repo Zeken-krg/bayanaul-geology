@@ -64,8 +64,39 @@ import { OrbitControls } from './vendor/three/OrbitControls.js';
     [930, 1024, '#2d7aa8'],  // вода
   ];
 
+  // реальные фото-текстуры (Poly Haven, CC0) поверх цветных горизонтов — убирают
+  // «нарисованный» плоский вид, сохраняя при этом узнаваемый цвет каждого слоя
+  const photo = { dirt: null, pebble: null, grass: null, metal: null };
+  function loadImg(src) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(null);
+      img.src = src;
+    });
+  }
+  function drawPhotoTile(ctx, img, x0, y0, w, h, alpha, blend) {
+    if (!img) return;
+    ctx.save();
+    ctx.beginPath(); ctx.rect(x0, y0, w, h); ctx.clip();
+    ctx.globalAlpha = alpha; ctx.globalCompositeOperation = blend || 'multiply';
+    const tile = 340; // размер плитки повтора — крупнее не даёт мыльного растяжения
+    for (let y = y0 - tile; y < y0 + h + tile; y += tile) {
+      for (let x = 0; x < SZ_W(ctx); x += tile) ctx.drawImage(img, x, y, tile, tile);
+    }
+    ctx.restore();
+  }
+  function SZ_W() { return 1024; }
+
   function drawBands(ctx, SZ, clean) {
     KZ_BANDS.forEach(([y0, y1, col]) => { ctx.fillStyle = col; ctx.fillRect(0, y0, SZ, y1 - y0); });
+    // фактура настоящего грунта/гравия поверх цвета каждого горизонта (мультиплай —
+    // цвет слоя сохраняется, но появляется реальное фото-зерно вместо рисованных точек)
+    KZ_BANDS.forEach(([y0, y1], i) => {
+      if (i === KZ_BANDS.length - 1) return; // вода — без фактуры грунта
+      const isGravel = i === KZ_BANDS.length - 2;
+      drawPhotoTile(ctx, isGravel ? photo.pebble : photo.dirt, 0, y0, SZ, y1 - y0, isGravel ? 0.6 : 0.5);
+    });
     // неровные, но мягкие границы слоёв (меньше «рваности», чем раньше — чище стиль)
     ctx.strokeStyle = clean ? 'rgba(0,0,0,.12)' : 'rgba(0,0,0,.16)';
     ctx.lineWidth = 4;
@@ -96,22 +127,23 @@ import { OrbitControls } from './vendor/three/OrbitControls.js';
     for (let i = 0; i < 14; i++) { ctx.beginPath(); ctx.arc(80 + Math.random() * 860, 965 + Math.random() * 40, 2.6, 0, 7); ctx.fill(); }
   }
 
-  function sideTexture() {
-    const SZ = 1024;
-    const c = document.createElement('canvas'); c.width = SZ; c.height = SZ;
-    const ctx = c.getContext('2d');
+  function paintSide(ctx, SZ) {
     drawBands(ctx, SZ, false);
     // тень от скважины по центру грани
     ctx.fillStyle = 'rgba(0,0,0,.2)';
     ctx.fillRect(SZ / 2 - 24, 0, 48, SZ);
-    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; return tex;
   }
-
-  // грань-«окно»: аккуратная панель-разрез, показывающая, как идёт бурение
-  function cutawayTexture() {
+  function sideTexture() {
     const SZ = 1024;
     const c = document.createElement('canvas'); c.width = SZ; c.height = SZ;
     const ctx = c.getContext('2d');
+    paintSide(ctx, SZ);
+    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+    return { tex, repaint: () => { paintSide(ctx, SZ); tex.needsUpdate = true; } };
+  }
+
+  // грань-«окно»: аккуратная панель-разрез, показывающая, как идёт бурение
+  function paintCutaway(ctx, SZ) {
     drawBands(ctx, SZ, true);
     const px0 = SZ * 0.30, px1 = SZ * 0.70;
     // приподнятая светлая панель — читается как открытый разрез/окно в грунт
@@ -128,15 +160,20 @@ import { OrbitControls } from './vendor/three/OrbitControls.js';
     ctx.strokeStyle = 'rgba(255,255,255,.75)';
     ctx.beginPath(); ctx.moveTo(px0, 905); ctx.lineTo(px1, 905); ctx.stroke();
     ctx.setLineDash([]);
-    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; return tex;
   }
-
-  function topTexture() {
+  function cutawayTexture() {
     const SZ = 1024;
     const c = document.createElement('canvas'); c.width = SZ; c.height = SZ;
     const ctx = c.getContext('2d');
+    paintCutaway(ctx, SZ);
+    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+    return { tex, repaint: () => { paintCutaway(ctx, SZ); tex.needsUpdate = true; } };
+  }
+
+  function paintTop(ctx, SZ) {
     // степная трава — основной, чистый тон (под референс), без сплошной «перепаханности»
     ctx.fillStyle = '#75824a'; ctx.fillRect(0, 0, SZ, SZ);
+    drawPhotoTile(ctx, photo.grass, 0, 0, SZ, SZ, 0.75);
     ctx.fillStyle = 'rgba(96,108,58,.5)'; ctx.fillRect(0, 0, SZ, SZ);
     for (let i = 0; i < 90; i++) {
       const x = Math.random() * SZ, y = Math.random() * SZ, r = 10 + Math.random() * 30;
@@ -159,7 +196,14 @@ import { OrbitControls } from './vendor/three/OrbitControls.js';
       const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
       ctx.beginPath(); ctx.moveTo(x - 5, y + 14); ctx.lineTo(x, y); ctx.lineTo(x + 5, y + 14); ctx.stroke();
     }
-    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; return tex;
+  }
+  function topTexture() {
+    const SZ = 1024;
+    const c = document.createElement('canvas'); c.width = SZ; c.height = SZ;
+    const ctx = c.getContext('2d');
+    paintTop(ctx, SZ);
+    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+    return { tex, repaint: () => { paintTop(ctx, SZ); tex.needsUpdate = true; } };
   }
   function solidTexture(hex) {
     const c = document.createElement('canvas'); c.width = 8; c.height = 8;
@@ -182,7 +226,9 @@ import { OrbitControls } from './vendor/three/OrbitControls.js';
     return tex;
   }
 
-  const sideTex = sideTexture(), cutawayTex = cutawayTexture(), topTex = topTexture(), botTex = solidTexture('#232320');
+  const sidePaint = sideTexture(), cutawayPaint = cutawayTexture(), topPaint = topTexture();
+  const sideTex = sidePaint.tex, cutawayTex = cutawayPaint.tex, topTex = topPaint.tex;
+  const botTex = solidTexture('#232320');
   // порядок граней BoxGeometry: +x, -x, +y, -y, +z, -z — грань +z (4) смотрит
   // на камеру и становится «окном»-разрезом, остальные — обычный грунт
   const mats = [
@@ -229,18 +275,30 @@ import { OrbitControls } from './vendor/three/OrbitControls.js';
   const PIPE_Z = 1.1; // буровая стоит ПЕРЕД гранью-«окном» (блок — сплошной короб)
 
   // текстура штанги: стальной металл с резьбовыми муфтами через равные промежутки
-  function rodTexture() {
-    const c = document.createElement('canvas'); c.width = 64; c.height = 512;
-    const ctx = c.getContext('2d');
+  function paintRod(ctx) {
     const g = ctx.createLinearGradient(0, 0, 64, 0);
     g.addColorStop(0, '#7c8288'); g.addColorStop(0.5, '#c4cad0'); g.addColorStop(1, '#6a7076');
     ctx.fillStyle = g; ctx.fillRect(0, 0, 64, 512);
+    // настоящая фактура ржавого крашеного металла (Poly Haven) поверх базового тона
+    if (photo.metal) {
+      ctx.save();
+      ctx.globalAlpha = 0.85; ctx.globalCompositeOperation = 'multiply';
+      for (let y = 0; y < 512; y += 128) ctx.drawImage(photo.metal, 0, y, 64, 128);
+      ctx.restore();
+    }
     // муфты-соединения штанги через равные интервалы
     ctx.fillStyle = 'rgba(30,34,38,.55)';
     for (let y = 0; y < 512; y += 128) ctx.fillRect(0, y, 64, 14);
-    const tex = new THREE.CanvasTexture(c); tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping; return tex;
   }
-  const rodTex = rodTexture();
+  function rodTexture() {
+    const c = document.createElement('canvas'); c.width = 64; c.height = 512;
+    const ctx = c.getContext('2d');
+    paintRod(ctx);
+    const tex = new THREE.CanvasTexture(c); tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping;
+    return { tex, repaint: () => { paintRod(ctx); tex.needsUpdate = true; } };
+  }
+  const rodPaint = rodTexture();
+  const rodTex = rodPaint.tex;
   // штанга — непрозрачный металл, длина меняется каждый кадр (выдвигается вниз)
   const rodMat = new THREE.MeshPhysicalMaterial({ map: rodTex, metalness: .85, roughness: .3, clearcoat: .4, clearcoatRoughness: .3 });
   const ROD_BASE_H = 1;
@@ -250,8 +308,17 @@ import { OrbitControls } from './vendor/three/OrbitControls.js';
   // долото — узнаваемое трёхшарошечное долото: конус + 3 выступающие «шарошки»
   const bitGroup = new THREE.Group();
   bitGroup.position.set(0, DRILL_TOP_Y, PIPE_Z);
-  const bitMat = new THREE.MeshPhysicalMaterial({ color: 0x8b8f93, metalness: .9, roughness: .22, clearcoat: .5, clearcoatRoughness: .25 });
-  const bitDarkMat = new THREE.MeshPhysicalMaterial({ color: 0x686d72, metalness: .85, roughness: .32 });
+  // та же фактура металла — своя маленькая текстура, которую можно обновить фото после загрузки
+  function paintBitTex(ctx) {
+    ctx.fillStyle = '#8b8f93'; ctx.fillRect(0, 0, 128, 128);
+    if (photo.metal) { ctx.globalAlpha = 0.85; ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(photo.metal, 0, 0, 128, 128); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
+  }
+  const bitCanvas = document.createElement('canvas'); bitCanvas.width = 128; bitCanvas.height = 128;
+  const bitCtx = bitCanvas.getContext('2d'); paintBitTex(bitCtx);
+  const bitTex = new THREE.CanvasTexture(bitCanvas);
+  const bitRepaint = () => { paintBitTex(bitCtx); bitTex.needsUpdate = true; };
+  const bitMat = new THREE.MeshPhysicalMaterial({ map: bitTex, color: 0x8b8f93, metalness: .9, roughness: .22, clearcoat: .5, clearcoatRoughness: .25 });
+  const bitDarkMat = new THREE.MeshPhysicalMaterial({ map: bitTex, color: 0x686d72, metalness: .85, roughness: .32 });
   const body = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.07, 0.1, 14), bitMat);
   body.position.y = 0.09; bitGroup.add(body);
   for (let i = 0; i < 3; i++) {
@@ -383,6 +450,22 @@ import { OrbitControls } from './vendor/three/OrbitControls.js';
   size();
   window.addEventListener('resize', size);
   if (window.ResizeObserver) new ResizeObserver(size).observe(host);
+
+  // реальные фото-текстуры (Poly Haven, CC0) — грузятся асинхронно и добавляют
+  // фактуру поверх уже готовой сцены; если сеть недоступна, сцена остаётся на
+  // процедурных canvas-текстурах выше и ничего не ломается
+  (function upgradeToPhotoTextures() {
+    const BASE = 'media/textures/web/';
+    Promise.all([
+      loadImg(BASE + 'dirt_diff_512.jpg'),
+      loadImg(BASE + 'ganges_river_pebbles_diff_512.jpg'),
+      loadImg(BASE + 'withered_grass_diff_512.jpg'),
+      loadImg(BASE + 'rusty_painted_metal_diff_512.jpg'),
+    ]).then(([dirt, pebble, grass, metal]) => {
+      photo.dirt = dirt; photo.pebble = pebble; photo.grass = grass; photo.metal = metal;
+      sidePaint.repaint(); cutawayPaint.repaint(); topPaint.repaint(); rodPaint.repaint(); bitRepaint();
+    });
+  })();
 
   // цикл бурения: медленно вниз → у воды держится и течёт струя → быстро наверх → заново
   const DESCEND = 9, HOLD = 3.2, RETRACT = 1.6;
