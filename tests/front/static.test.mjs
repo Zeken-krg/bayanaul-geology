@@ -156,7 +156,7 @@ test('иконки PWA/favicon существуют и не пустые', () =>
 });
 
 test('секреты: в репозитории нет service_role ключа и приватных ключей', () => {
-  const targets = ['index.html', ...readdirSync(join(ROOT, 'js')).filter((f) => f !== 'content.js').map((f) => 'js/' + f), 'README.md', 'build-content.py'];
+  const targets = ['index.html', ...readdirSync(join(ROOT, 'js'), { withFileTypes: true }).filter((d) => d.isFile() && d.name !== 'content.js').map((d) => 'js/' + d.name), 'README.md', 'build-content.py'];
   for (const f of targets) {
     const t = read(f);
     assert.ok(!/service_role['"]?\s*[:=]\s*['"]ey/i.test(t), f + ': service_role');

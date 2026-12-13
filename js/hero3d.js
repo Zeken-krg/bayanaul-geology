@@ -4,8 +4,10 @@
    вышка, 2 машины (УАЗ), фигурки людей, которые ходят по площадке (не выходя за её
    край). Крутится мышью/пальцем (OrbitControls), в покое медленно вращается сам.
    Если WebGL недоступен — остаётся туманный CSS-фон (.hbg). */
-import * as THREE from './vendor/three/three.module.min.js';
-import { OrbitControls } from './vendor/three/OrbitControls.js';
+/* собственная сборка только нужных классов Three.js + OrbitControls (Rollup + tree-shaking),
+   вместо полного three.module.min.js — экономит ~140 КБ на главной (см. docs/three-bundle.md) */
+import * as THREE from './vendor/three/three-bundle.min.js';
+import { OrbitControls } from './vendor/three/three-bundle.min.js';
 
 (function () {
   const host = document.querySelector('.hframe');
