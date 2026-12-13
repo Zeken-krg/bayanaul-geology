@@ -638,9 +638,9 @@ nav a{color:#2c3238}
 .ntag{background:#f3dcd9}
 .card .ic,.cl .ic,.pin{background:#f3dcd9}
 /* первый экран */
-.hero{padding:16px max(4vw,16px) 0}
-.hero .wrap{display:block;max-width:1280px}
-.hframe{position:relative;height:calc(100svh - 154px);min-height:560px;max-height:860px;border-radius:22px;overflow:hidden;background:radial-gradient(130% 140% at 50% 42%,#241b1d 0%,#1b1f23 48%,#101214 100%)}
+.hero{padding:0}
+.hero .wrap{display:block;max-width:none}
+.hframe{position:relative;height:calc(100svh - 138px);min-height:560px;max-height:900px;overflow:hidden;background:radial-gradient(130% 140% at 50% 42%,#241b1d 0%,#1b1f23 48%,#101214 100%)}
 /* плавный туманный фон вместо фото: несколько размытых цветных пятен медленно и бесшовно дрейфуют по кругу */
 .hbg{position:absolute;inset:-12%;overflow:hidden}
 .hb{position:absolute;border-radius:50%;aspect-ratio:1;filter:blur(min(9vw,90px));opacity:.65;will-change:transform}
@@ -669,9 +669,9 @@ nav a{color:#2c3238}
 @keyframes henter{from{opacity:0;transform:translateY(14px)}}
 @media(max-width:900px){.hbox{max-width:calc(100% - 48px);left:24px;bottom:24px}}
 @media(max-width:600px){
-  .hero{padding:12px 12px 0}
-  .hframe{height:calc(100svh - 76px - 96px);min-height:520px;border-radius:18px}
-  .hbox{left:12px;right:12px;bottom:12px;max-width:none}
+  .hero{padding:0}
+  .hframe{height:calc(100svh - 76px - 60px);min-height:520px}
+  .hbox{left:16px;right:16px;bottom:16px;max-width:none}
   .hbox h1{font-size:40px}
   .hbox .lead{font-size:17px}
   .hbox .cta{display:none}
