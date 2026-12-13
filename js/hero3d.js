@@ -254,13 +254,10 @@ import { OrbitControls } from './vendor/three/OrbitControls.js';
   mast.position.set(0, 0.38, 0); rig.add(mast);
   rig.position.set(0, DRILL_TOP_Y + 0.08, PIPE_Z - 0.16); group.add(rig);
 
-  /* ---------- вода: лужа у подножия + струя, которая появляется, когда бур дошёл ---------- */
+  /* ---------- вода: струя в трубе, которая появляется, когда бур дошёл ---------- */
+  // (отдельной лужи под блоком нет: она «висела» пятном в воздухе на фоне —
+  // воду показываем только внутри прозрачной трубы и в самом слое водоносного горизонта)
   const waterTex = waterTexture();
-  const puddleMat = new THREE.MeshStandardMaterial({ color: 0x2f8fc2, roughness: 0.12, metalness: 0.25, transparent: true, opacity: 0.85 });
-  const puddle = new THREE.Mesh(new THREE.CircleGeometry(0.24, 24), puddleMat);
-  puddle.rotation.x = -Math.PI / 2;
-  puddle.position.set(0, -1.3, PIPE_Z + 0.16);
-  group.add(puddle);
   // струя воды — ярко-голубая, растёт вверх из скважины и «бьёт», когда бур
   // дошёл до водоносного слоя
   const STREAM_H = 0.6;
@@ -399,7 +396,6 @@ import { OrbitControls } from './vendor/three/OrbitControls.js';
       const streamScaleY = 0.18 + flowing * (0.75 + Math.sin(t * 10) * 0.05);
       stream.scale.y = streamScaleY;
       stream.position.y = DRILL_BOTTOM_Y + (STREAM_H * streamScaleY) / 2;
-      puddle.scale.setScalar(1 + flowing * 0.45 + Math.sin(t * 3) * 0.03 * flowing);
 
       // люди ходят туда-обратно внутри площадки — не выходят за край
       people.forEach((p) => {
