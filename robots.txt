@@ -4,4 +4,4 @@ Disallow: /tests/
 Disallow: /supabase/
 Disallow: /backup/
 
-Sitemap: https://kuanyshlucky-oss.github.io/bayanaul-geology/sitemap.xml
+Sitemap: https://zeken-krg.github.io/bayanaul-geology/sitemap.xml

@@ -44,7 +44,7 @@
    `update public.profiles set role = 'admin' where id = (select id from auth.users where email = 'you@example.com');`
 2. **Серверная функция.** Установите [Supabase CLI](https://supabase.com/docs/guides/cli), затем в папке проекта:
    - `supabase login` и `supabase link --project-ref ВАШ_REF`
-   - `supabase secrets set SITE_URL=https://kuanyshlucky-oss.github.io/bayanaul-geology/`
+   - `supabase secrets set SITE_URL=https://zeken-krg.github.io/bayanaul-geology/`
    - `supabase functions deploy admin-users`
    - `supabase functions deploy index-document` (читает Excel, Word, PDF для поиска)
    - `supabase functions deploy doc-access` (временные ссылки на просмотр и скачивание, с записью в журнал)
