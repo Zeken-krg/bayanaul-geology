@@ -322,5 +322,6 @@ else if(LIVE&&hasSession()){let s='';try{s=localStorage.getItem('bg_name')||''}c
   api.user().then(async u=>{if(!u){navName('');return}const p=await api.profile(u).catch(()=>null);navName((p&&p.full_name)||u.email)}).catch(()=>{})}
 
 /* заявка с главной формы тоже попадает в базу */
-window.BGCab={async submitRequest(r){try{let u=null;try{u=await api.user()}catch(e){}if(!LIVE&&!u)return;await api.add(u,r)}catch(e){console.warn('Заявка не сохранена в кабинете:',e.message)}}};
+/* Заявка с главной формы. Ответ: true — сохранена на сервере, false — сохранить не удалось, null — сервер не подключён (демо-режим). */
+window.BGCab={async submitRequest(r){try{let u=null;try{u=await api.user()}catch(e){}if(!LIVE){if(u)await api.add(u,r);return null}await api.add(u,r);return true}catch(e){console.warn('Заявка не сохранена:',e.message);return false}}};
 })();

@@ -59,7 +59,8 @@ test('форма заявки: успех — сообщение, ссылка W
   type(w, d.getElementById('f-msg'), 'Скважина & "геология" <b>');
   submit(w, d.getElementById('form'));
   const ok = d.getElementById('ok');
-  assert.ok(ok.classList.contains('show'));
+  await waitFor(() => ok.classList.contains('show'), { msg: 'ответ после отправки' });
+  assert.ok(ok.classList.contains('warn'), 'без сервера заявка не сохранена — сайт прямо предлагает WhatsApp');
   assert.equal(ok.querySelector('img'), null, 'имя не должно становиться HTML');
   assert.match(ok.textContent, /Иван/);
   const wa = ok.querySelector('a.wa').href;
@@ -77,6 +78,34 @@ test('форма заявки (live): заявка сохраняется в т�
   const row = JSON.parse(JSON.stringify(p.F.calls.find((c) => c.table === 'requests').patch));
   assert.deepEqual(row, { user_id: null, name: 'Иван', phone: '+7 747 279 22 71', service: d.getElementById('f-svc').value, message: 'Нужна скважина' });
   assert.ok(row.service.length > 0);
+  p.close();
+});
+
+test('форма заявки (live): после сохранения — «Заявка принята», форма скрыта и очищена', async () => {
+  const p = await openPage({ live: true }); const { d, w } = p;
+  type(w, d.getElementById('f-name'), 'Иван'); type(w, d.getElementById('f-phone'), '+7 747 279 22 71');
+  submit(w, d.getElementById('form'));
+  const ok = d.getElementById('ok');
+  await waitFor(() => ok.classList.contains('show'), { msg: 'ответ после отправки' });
+  assert.match(ok.textContent, /Заявка принята/);
+  assert.ok(!ok.classList.contains('warn'));
+  assert.ok(d.getElementById('form').hidden, 'форма скрыта, чтобы не отправить заявку второй раз');
+  assert.equal(d.getElementById('f-name').value, '');
+  assert.ok(ok.querySelector('a.wa') && ok.querySelector('a[href^="tel:"]'), 'остаются кнопки WhatsApp и «Позвонить»');
+  p.close();
+});
+
+test('форма заявки (live): если сервер не принял заявку, клиент это видит и может отправить её в WhatsApp', async () => {
+  const p = await openPage({ live: true, fake: { fail: { 'requests.insert': 'network down' } } }); const { d, w } = p;
+  type(w, d.getElementById('f-name'), 'Иван'); type(w, d.getElementById('f-phone'), '+7 747 279 22 71');
+  submit(w, d.getElementById('form'));
+  const ok = d.getElementById('ok');
+  await waitFor(() => ok.classList.contains('show'), { msg: 'ответ после отправки' });
+  assert.ok(ok.classList.contains('warn'));
+  assert.match(ok.textContent, /не дошла/);
+  assert.doesNotMatch(ok.textContent, /принята/);
+  assert.ok(!d.getElementById('form').hidden, 'форма с введёнными данными остаётся');
+  assert.match(ok.querySelector('a.wa').href, /^https:\/\/wa\.me\/\d+\?text=/);
   p.close();
 });
 

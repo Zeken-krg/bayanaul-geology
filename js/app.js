@@ -247,10 +247,12 @@ let gal=[];
     const list=document.createElement('div');list.className='objlist';
     const thumb=q=>{const m=(q.media||[]).find(x=>x.type==='image')||(q.media||[])[0];return m?(m.type==='video'?(m.poster||''):m.src):''};
     const tag=q=>{const v=(q.media||[]).filter(x=>x.type==='video').length,f=(q.media||[]).filter(x=>x.type!=='video').length;return[v?'видео':'',f?f+' фото':''].filter(Boolean).join(' · ')};
-    const regs=[...new Set(PT.map(q=>q.region))];
-    list.innerHTML='<h3 class="olh">Объекты</h3>'+regs.map(rn=>`<div class="olr"><div class="olrn">${esc(rn)}</div>`+PT.filter(q=>q.region===rn).map(q=>{
+    /* в списке только объекты с фото или видео: карточки «фото скоро» выглядели недоделанными (на карте такие точки остаются как география работ) */
+    const LP=PT.filter(q=>(q.media||[]).length),regs=[...new Set(LP.map(q=>q.region))];
+    list.innerHTML='<h3 class="olh">Объекты</h3>'+regs.map(rn=>`<div class="olr"><div class="olrn">${esc(rn)}</div>`+LP.filter(q=>q.region===rn).map(q=>{
       const has=(q.media||[]).length,th=thumb(q);
-      return `<${has?'button type="button"':'div'} class="olc${has?'':' off'}" data-id="${esc(q.id)}"><span class="olt">${th?`<img src="${esc(th)}" alt="" loading="lazy" decoding="async" width="64" height="64">`:'<i></i>'}</span><span class="olx"><b>${esc(q.name)}</b><span>${esc(q.work||'')}</span></span><em>${has?esc(tag(q)):'фото скоро'}</em></${has?'button':'div'}>`}).join('')+'</div>').join('');
+      return `<${has?'button type="button"':'div'} class="olc${has?'':' off'}" data-id="${esc(q.id)}"><span class="olt">${th?`<img src="${esc(th)}" alt="" loading="lazy" decoding="async" width="64" height="64">`:'<i></i>'}</span><span class="olx"><b>${esc(q.name)}</b><span>${esc(q.work||'')}</span></span><em>${has?esc(tag(q)):'фото скоро'}</em></${has?'button':'div'}>`}).join('')+'</div>').join('')
+      +'<p class="olcta">Нужна похожая работа? <a class="tlink" href="#request">Оставить заявку ›</a></p>';
     wrapEl.after(list);
     list.addEventListener('click',e=>{const b=e.target.closest('button.olc');if(b){const q=PBY(b.dataset.id);if(q)openPM(q)}});
   }
@@ -294,6 +296,7 @@ const npics=n=>(n.images&&n.images.length)?n.images:(n.image?[n.image]:[]);
 const nimg=n=>{const p=npics(n)[0];return `<div class="nimg">${p?`<img src="${esc(p)}" alt="" loading="lazy">`:`<div class="ncover"><img src="media/logo-mark.png" alt=""></div>`}${npics(n).length>1?`<span class="eqcount">${npics(n).length} фото</span>`:''}</div>`};
 const nmeta=n=>`<div class="nmeta">${n.tag?`<span class="ntag">${esc(n.tag)}</span>`:''}<time>${fdate(n.date)}</time></div>`;
 const renderNews=nw=>{if(nw)NEWS=[...nw].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  document.querySelectorAll('[data-nav="news"]').forEach(a=>{a.hidden=NEWS.length<3}); /* одна-две новости в главном меню выглядят как заброшенный раздел */
   const L=NEWS.slice(0,NSHOW),[f,...rest]=L,box=document.getElementById('newsl');
   if(!f){box.innerHTML='';return}
   box.innerHTML=`<button class="nfeat" data-n="0">${nimg(f)}<div class="nb">${nmeta(f)}<h3>${esc(f.title)}</h3><p>${esc(f.text)}</p><span class="nmore">Читать полностью →</span></div></button>`
@@ -326,7 +329,8 @@ const applySettings=st=>{
   const w=(st.whatsapp||'').replace(/\D/g,'');if(w){WA=w;document.querySelectorAll('a[href^="https://wa.me/"]').forEach(a=>a.href='https://wa.me/'+w)}
   if(st.address)document.querySelectorAll('[data-addr]').forEach(e=>e.textContent=st.address);
   const S=[['WhatsApp',w?'https://wa.me/'+w:''],['Telegram',safeUrl(st.telegram)],['Instagram',safeUrl(st.instagram)],['Facebook',safeUrl(st.facebook)],['LinkedIn',safeUrl(st.linkedin)]];
-  const h=S.map(([n,u])=>`<a href="${u?esc(u):'#'}" aria-label="${n}" title="${n}"${u?'':' data-soon'}><svg viewBox="0 0 24 24">${SICON[n]}</svg></a>`).join('');
+  /* показываем только соцсети, для которых в админке есть ссылка: пустые иконки никуда не ведут */
+  const h=S.filter(([,u])=>u).map(([n,u])=>`<a href="${esc(u)}" aria-label="${n}" title="${n}"><svg viewBox="0 0 24 24">${SICON[n]}</svg></a>`).join('');
   document.querySelectorAll('[data-soc]').forEach(el=>el.innerHTML=h);
 };
 const J=p=>fetch(p,{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);
@@ -337,7 +341,7 @@ const renderPartners=ps=>{const one=ps.map(p=>{const inner=p.logo?`<img src="${e
 let EQ=[];
 /* превью 160 px лежат в media/equipment/t/*.webp (python build-thumbs.py); нет превью — показываем оригинал */
 const thumbOf=u=>String(u).replace(/^(.*\/)([^/]+)\.(jpe?g|png|webp)$/i,'$1t/$2.webp');
-const renderEq=e=>{EQ=e;document.getElementById('eql').innerHTML=e.map((x,i)=>{const ph=(x.photos&&x.photos.length)?x.photos:(x.photo?[x.photo]:[]);const main=ph[0]||'';const thumbs=ph.length>1?`<div class="eqthumbs">${ph.map((u,k)=>`<button class="eqth" data-ei="${i}" data-pi="${k}" aria-label="Открыть фото ${k+1}: ${esc(x.name)}"><img src="${esc(thumbOf(u))}" data-full="${esc(u)}" alt="${esc(x.name)}" loading="lazy"></button>`).join('')}</div>`:'';return `<article class="eqc"><div class="eqp" data-ei="${i}" data-pi="0">${main?'':''}${main?`<img src="${esc(main)}" alt="${esc(x.name)}" loading="lazy">`:''}${x.example?'<span class="eqbadge">Пример</span>':''}${ph.length>1?`<span class="eqcount">${ph.length} фото</span>`:''}</div><div class="eqb"><h3>${esc(x.name)}</h3>${thumbs}${x.text?`<p>${esc(x.text)}</p>`:''}${(x.specs||[]).length?`<table class="eqt"><tbody>${x.specs.map(r=>`<tr><td>${esc(r.label)}</td><td>${esc(r.value)}</td></tr>`).join('')}</tbody></table>`:''}<a class="btn o" href="#request">Заказать выезд</a></div></article>`}).join('')};
+const renderEq=e=>{EQ=e;document.getElementById('eql').innerHTML=e.map((x,i)=>{const ph=(x.photos&&x.photos.length)?x.photos:(x.photo?[x.photo]:[]);const main=ph[0]||'';const thumbs=ph.length>1?`<div class="eqthumbs">${ph.map((u,k)=>`<button class="eqth" data-ei="${i}" data-pi="${k}" aria-label="Открыть фото ${k+1}: ${esc(x.name)}"><img src="${esc(thumbOf(u))}" data-full="${esc(u)}" alt="${esc(x.name)}" loading="lazy"></button>`).join('')}</div>`:'';return `<article class="eqc"><div class="eqp" data-ei="${i}" data-pi="0">${main?'':''}${main?`<img src="${esc(main)}" alt="${esc(x.name)}" loading="lazy">`:''}${x.example?'<span class="eqbadge">Пример</span>':''}${ph.length>1?`<span class="eqcount">${ph.length} фото</span>`:''}</div><div class="eqb"><h3>${esc(x.name)}</h3>${thumbs}${x.text?`<p>${esc(x.text)}</p>`:''}${(x.specs||[]).length?`<table class="eqt"><tbody>${x.specs.map(r=>`<tr><td>${esc(r.label)}</td><td>${esc(r.value)}</td></tr>`).join('')}</tbody></table>`:''}<a class="btn o" href="#request" data-eq="${esc(x.name)}">Заказать выезд</a></div></article>`}).join('')};
 document.getElementById('eql').addEventListener('error',e=>{const i=e.target;if(i.tagName==='IMG'&&i.dataset.full&&!i.dataset.fb){i.dataset.fb='1';i.src=i.dataset.full}},true);
 document.getElementById('eql').addEventListener('click',e=>{const t=e.target.closest('[data-ei]');if(!t)return;const x=EQ[+t.dataset.ei];if(!x)return;const list=(x.photos&&x.photos.length)?x.photos:(x.photo?[x.photo]:[]);if(list.length)openSet(list,+t.dataset.pi||0,x.name,true)});
 const PERSON='<svg viewBox="0 0 100 100"><circle cx="50" cy="34" r="20"/><path d="M8 100c2-24 20-38 42-38s40 14 42 38z"/></svg>';
@@ -372,18 +376,32 @@ const menu=document.getElementById('menu'),nav=document.getElementById('nav');
 menu.addEventListener('click',()=>{const o=nav.classList.toggle('open');menu.setAttribute('aria-expanded',o)});
 nav.addEventListener('click',e=>{if(e.target.tagName==='A'){nav.classList.remove('open');menu.setAttribute('aria-expanded',false)}});
 
+/* «Заказать выезд» у техники: название установки сразу в поле «Объект и задача» */
+document.getElementById('eql').addEventListener('click',e=>{const a=e.target.closest('a[data-eq]');if(!a)return;const m=document.getElementById('f-msg'),line='Нужен выезд: '+a.dataset.eq+'.';if(!m.value.includes(line))m.value=line+(m.value.trim()?'\n'+m.value:' ')});
 document.getElementById('cards').addEventListener('click',e=>{const a=e.target.closest('a.more');if(!a)return;const o=[...sel.options].find(o=>o.text===a.dataset.svc);if(o)sel.value=o.value});
 
 const form=document.getElementById('form'),err=document.getElementById('err'),ok=document.getElementById('ok');
-form.addEventListener('submit',e=>{
+form.addEventListener('submit',async e=>{
   e.preventDefault();
   const n=document.getElementById('f-name').value.trim(),p=document.getElementById('f-phone').value.trim(),msg=document.getElementById('f-msg').value.trim();
   if(!n||p.replace(/\D/g,'').length<10){err.textContent='Укажите имя и телефон (не менее 10 цифр).';return}
   err.textContent='';
-  if(window.BGCab)BGCab.submitRequest({name:n,phone:p,service:sel.value,message:msg});
+  const btn=form.querySelector('button[type=submit]'),label=btn.textContent;
+  btn.disabled=true;btn.textContent='Отправляем…';
+  /* true — заявка сохранена на сервере; false — не сохранилась; null — сервер не подключён */
+  let saved=null;try{if(window.BGCab)saved=await BGCab.submitRequest({name:n,phone:p,service:sel.value,message:msg})}catch(_){saved=false}
+  btn.disabled=false;btn.textContent=label;
   const text=`Здравствуйте! Заявка с сайта.\nИмя: ${n}\nТелефон: ${p}\nУслуга: ${sel.value}`+(msg?`\nОбъект и задача: ${msg}`:'');
-  ok.innerHTML=`<b>Спасибо, ${esc(n)}!</b> Нажмите кнопку — сообщение с заявкой уже составлено.<div class="act"><a class="btn wa" href="https://wa.me/${WA}?text=${encodeURIComponent(text)}">Отправить в WhatsApp</a><a class="btn o" href="tel:+77472792271">Позвонить</a></div>`;
-  ok.classList.add('show');
+  const wa=`<a class="btn wa" href="https://wa.me/${WA}?text=${encodeURIComponent(text)}">${saved?'Написать в WhatsApp':'Отправить в WhatsApp'}</a>`,tel=`<a class="btn o" href="${esc((document.querySelector('a[href^="tel:"]')||{}).href||'tel:+77472792271')}">Позвонить</a>`;
+  if(saved===true){
+    ok.className='ok show';
+    ok.innerHTML=`<h3>Спасибо, ${esc(n)}! Заявка принята.</h3><p>Мы перезвоним по номеру ${esc(p)}, уточним детали и назовём сроки и стоимость. Если вопрос срочный, позвоните или напишите нам.</p><div class="act">${tel}${wa}</div>`;
+    form.reset();form.hidden=true;
+  }else{
+    ok.className='ok show warn';
+    ok.innerHTML=`<h3>${esc(n)}, заявка пока не дошла до нас.</h3><p>Отправьте её в WhatsApp одним нажатием: текст уже составлен. Или просто позвоните.</p><div class="act">${wa}${tel}</div>`;
+  }
+  ok.scrollIntoView({block:'nearest',behavior:'smooth'});
 });
 document.getElementById('yr').textContent='© '+new Date().getFullYear()+' Bayanaul Geology. Все права защищены.';
 
