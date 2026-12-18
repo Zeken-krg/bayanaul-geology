@@ -1472,11 +1472,6 @@ html:not([data-page=cabinet]) .bar .btn.o:hover{background:rgba(0,0,0,.05)}
 .strip p{color:#a1a1a6;margin:16px auto 0;font-size:clamp(17px,1.6vw,21px);max-width:640px}
 .strip .tlink{color:#ff6961;display:inline-block;margin-top:20px}
 .sphoto{display:block;width:100%;height:clamp(280px,42vw,560px);object-fit:cover;border-radius:28px;margin-top:clamp(40px,5vw,56px)}
-/* цифры */
-.stats .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px;text-align:center}
-.stats b{display:block;font-size:clamp(40px,5vw,64px);font-weight:700;letter-spacing:-.04em;line-height:1}
-.stats span{display:block;margin-top:10px;font-size:17px;color:var(--ap-mute)}
-@media(max-width:700px){.stats .wrap{grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 16px}}
 /* этапы и заказчики */
 .steps{gap:20px}
 .steps::before{display:none}
