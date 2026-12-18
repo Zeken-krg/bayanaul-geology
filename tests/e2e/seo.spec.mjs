@@ -36,7 +36,7 @@ test('404.html: страница открывается без ошибок и C
 
 test('404.html на github.io/проект/…: ссылка ведёт в корень проекта, а не на корень домена', async ({ page }) => {
   const html = read('404.html');
-  await page.route('https://kuanyshlucky-oss.github.io/**', (r) => r.fulfill({ status: 404, contentType: 'text/html; charset=utf-8', body: html }));
-  await page.goto('https://kuanyshlucky-oss.github.io/bayanaul-geology/нет/такой/страницы');
+  await page.route('https://zeken-krg.github.io/**', (r) => r.fulfill({ status: 404, contentType: 'text/html; charset=utf-8', body: html }));
+  await page.goto('https://zeken-krg.github.io/bayanaul-geology/нет/такой/страницы');
   await expect(page.locator('#home')).toHaveAttribute('href', '/bayanaul-geology/');
 });
