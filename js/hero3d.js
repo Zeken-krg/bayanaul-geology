@@ -9,6 +9,31 @@
 import * as THREE from './vendor/three/three-bundle.min.js';
 import { OrbitControls } from './vendor/three/three-bundle.min.js';
 
+/* ---------- уровни качества ----------
+   high — компьютер: тени, блики, антиалиасинг, текстуры 768, до 60 к/с
+   low  — телефон/слабое устройство: без теней и бликов, текстуры 512, ~30 к/с
+   off  — совсем слабое устройство или экономия трафика: 3D не грузим, остаётся CSS-фон
+   Отладка: ?tier=high|low|off в адресе; ?perf показывает FPS, треугольники и уровень.
+   Подробнее (и как подключить детальную модель): docs/hero3d-quality.md */
+const QUALITY = {
+  high: { antialias: true,  pixelRatio: 2,   shadows: true,  env: true,  tex: 768, fps: 60 },
+  low:  { antialias: false, pixelRatio: 1.5, shadows: false, env: false, tex: 512, fps: 30 },
+};
+// Детальная модель (GLB) для каждого уровня. null = используется процедурная сцена ниже.
+// Пример: { high: 'media/models/hero-high.glb', low: 'media/models/hero-low.glb' }
+const MODELS = { high: null, low: null };
+
+function detectTier() {
+  const forced = new URLSearchParams(location.search).get('tier');
+  if (forced === 'high' || forced === 'low' || forced === 'off') return forced;
+  const mm = (q) => !!(window.matchMedia && window.matchMedia(q).matches);
+  const conn = navigator.connection;
+  const weak = !!(conn && conn.saveData) || (navigator.hardwareConcurrency || 8) <= 2 || (navigator.deviceMemory || 8) <= 2;
+  const desktopClass = mm('(min-width: 821px) and (pointer: fine)');
+  if (desktopClass) return weak ? 'low' : 'high';
+  return weak ? 'off' : 'low';
+}
+
 function boot() {
   const host = document.querySelector('.hframe');
   if (!host) return;
@@ -23,12 +48,10 @@ function boot() {
   const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   // тени и окружение для бликов (металл штанги, блеск воды) — только на компьютере:
   // на телефоне эта сцена и так на пределе (см. docs), не добавляем ей веса
-  const desktopQuality = window.matchMedia && window.matchMedia('(min-width: 821px) and (pointer: fine)').matches;
-  // слабые телефоны и экономия трафика — не грузим сцену вовсе, остаётся лёгкий CSS-фон
-  if (!desktopQuality) {
-    const c = navigator.connection;
-    if ((c && c.saveData) || (navigator.hardwareConcurrency || 8) <= 2) return;
-  }
+  const TIER = detectTier();
+  if (TIER === 'off') return; // остаётся лёгкий CSS-фон
+  const Q = QUALITY[TIER];
+  const showPerf = new URLSearchParams(location.search).has('perf');
 
   const mount = document.createElement('div');
   mount.className = 'h3d';
@@ -38,11 +61,11 @@ function boot() {
 
   let renderer;
   try {
-    renderer = new THREE.WebGLRenderer({ antialias: desktopQuality, alpha: true, powerPreference: 'low-power' });
+    renderer = new THREE.WebGLRenderer({ antialias: Q.antialias, alpha: true, powerPreference: 'low-power' });
   } catch (e) { mount.remove(); return; }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, desktopQuality ? 2 : 1.5));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, Q.pixelRatio));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  if (desktopQuality) {
+  if (Q.shadows) {
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   }
@@ -56,16 +79,20 @@ function boot() {
   // настоящие блики на металле штанги/долота и глянец на воде вместо плоского
   // цвета; на телефоне пропускаем — лишняя нагрузка ради детали, которая там
   // всё равно мелкая
-  if (desktopQuality) {
+  if (Q.env) {
     const pmrem = new THREE.PMREMGenerator(renderer);
     scene.environment = pmrem.fromScene(new THREE.RoomEnvironment(), 0.04).texture;
     pmrem.dispose();
   }
 
+  // размер canvas-текстур: рисуем в «логических» 1024×1024, а хранится меньше —
+  // 768 на компьютере и 512 на телефоне (вчетверо меньше пикселей) через ctx.scale
+  const TEX = Q.tex, TK = TEX / 1024;
+
   scene.add(new THREE.AmbientLight(0xfff2e6, 0.78));
   const sun = new THREE.DirectionalLight(0xffe6c4, 1.05);
   sun.position.set(4, 6, 3);
-  if (desktopQuality) {
+  if (Q.shadows) {
     sun.castShadow = true;
     sun.shadow.mapSize.set(1024, 1024);
     sun.shadow.camera.near = 1; sun.shadow.camera.far = 12;
@@ -167,8 +194,8 @@ function boot() {
   }
   function sideTexture() {
     const SZ = 1024;
-    const c = document.createElement('canvas'); c.width = SZ; c.height = SZ;
-    const ctx = c.getContext('2d');
+    const c = document.createElement('canvas'); c.width = TEX; c.height = TEX;
+    const ctx = c.getContext('2d'); ctx.scale(TK, TK);
     paintSide(ctx, SZ);
     const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
     return { tex, repaint: () => { paintSide(ctx, SZ); tex.needsUpdate = true; } };
@@ -195,8 +222,8 @@ function boot() {
   }
   function cutawayTexture() {
     const SZ = 1024;
-    const c = document.createElement('canvas'); c.width = SZ; c.height = SZ;
-    const ctx = c.getContext('2d');
+    const c = document.createElement('canvas'); c.width = TEX; c.height = TEX;
+    const ctx = c.getContext('2d'); ctx.scale(TK, TK);
     paintCutaway(ctx, SZ);
     const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
     return { tex, repaint: () => { paintCutaway(ctx, SZ); tex.needsUpdate = true; } };
@@ -231,8 +258,8 @@ function boot() {
   }
   function topTexture() {
     const SZ = 1024;
-    const c = document.createElement('canvas'); c.width = SZ; c.height = SZ;
-    const ctx = c.getContext('2d');
+    const c = document.createElement('canvas'); c.width = TEX; c.height = TEX;
+    const ctx = c.getContext('2d'); ctx.scale(TK, TK);
     paintTop(ctx, SZ);
     const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
     return { tex, repaint: () => { paintTop(ctx, SZ); tex.needsUpdate = true; } };
@@ -258,7 +285,9 @@ function boot() {
     return tex;
   }
 
-  const sidePaint = sideTexture(), cutawayPaint = cutawayTexture(), topPaint = topTexture();
+  const sidePaint = sideTexture();
+  const cutawayPaint = cutawayTexture();
+  const topPaint = topTexture();
   const sideTex = sidePaint.tex, cutawayTex = cutawayPaint.tex, topTex = topPaint.tex;
   const botTex = solidTexture('#232320');
   // порядок граней BoxGeometry: +x, -x, +y, -y, +z, -z — грань +z (4) смотрит
@@ -476,8 +505,8 @@ function boot() {
   group.position.y = -0.3;
 
   // тени: блок отбрасывает/принимает, техника и люди отбрасывают — только на компьютере
-  // (см. desktopQuality выше); прозрачные вода/струя тени не отбрасывают, выглядит хуже
-  if (desktopQuality) {
+  // (см. QUALITY выше); прозрачные вода/струя тени не отбрасывают, выглядит хуже
+  if (Q.shadows) {
     group.traverse((o) => {
       if (!o.isMesh) return;
       o.castShadow = true;
@@ -539,6 +568,32 @@ function boot() {
   const DESCEND = 9, HOLD = 3.2, RETRACT = 1.6;
   const DRILL_CYCLE = DESCEND + HOLD + RETRACT;
 
+  // адаптивное качество: если кадры стабильно дольше нормы — сначала снижаем разрешение
+  // до 1×, затем выключаем тени; дальше не трогаем (проверка каждые 60 кадров)
+  const targetDt = 1000 / Q.fps;
+  let acc = 0, cnt = 0, step = 0, perfEl = null;
+  function adapt(dt) {
+    if (dt <= 0 || dt > 250) return; // пауза (скрытая вкладка) — не считаем
+    acc += dt; cnt++;
+    if (showPerf && cnt % 10 === 0) showStats(1000 * cnt / acc);
+    if (cnt < 60) return;
+    const avg = acc / cnt; acc = 0; cnt = 0;
+    if (avg > targetDt * 1.45) {
+      if (step === 0 && renderer.getPixelRatio() > 1) { renderer.setPixelRatio(1); size(); step = 1; }
+      else if (step <= 1 && Q.shadows) { renderer.shadowMap.enabled = false; sun.castShadow = false; step = 2; }
+      else step = 3;
+    }
+  }
+  function showStats(fps) {
+    if (!perfEl) {
+      perfEl = document.createElement('div');
+      perfEl.id = 'h3dperf';
+      perfEl.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:99;background:rgba(0,0,0,.7);color:#fff;font:12px/1.4 monospace;padding:6px 8px;border-radius:6px;pointer-events:none';
+      document.body.appendChild(perfEl);
+    }
+    perfEl.textContent = TIER + ' · ' + fps.toFixed(0) + ' fps · ' + renderer.info.render.triangles + ' tri · dpr ' + renderer.getPixelRatio() + (step ? ' · step ' + step : '');
+  }
+
   const t0 = performance.now();
   // рисуем только пока блок на экране и вкладка активна; на телефоне — не чаще ~30 к/с
   let onScreen = true, rafId = 0, lastFrame = 0;
@@ -551,8 +606,9 @@ function boot() {
     rafId = 0;
     if (!onScreen || document.hidden) return;
     rafId = requestAnimationFrame(animate);
-    if (!desktopQuality && now - lastFrame < 30) return;
-    lastFrame = now;
+    if (Q.fps < 60 && now - lastFrame < 1000 / Q.fps - 3) return;
+    const dt = now - lastFrame; lastFrame = now;
+    adapt(dt);
     const t = (performance.now() - t0) / 1000;
     if (!reduceMotion) {
       group.position.y = -0.3 + Math.sin(t * 0.6) * 0.035;
@@ -621,6 +677,23 @@ function boot() {
     renderer.render(scene, camera);
   }
   animate(0);
+
+  /* ---------- детальная модель (GLB), если задана для этого уровня ----------
+     Грузится после того, как лёгкая сцена уже на экране; при любой ошибке остаётся
+     она же. Модель ожидается отцентрированной и вписанной в куб ~2.5 ед., без анимаций
+     (см. docs/hero3d-quality.md). Загрузчик — отдельный файл, подключается лениво. */
+  const modelUrl = MODELS[TIER];
+  if (modelUrl) {
+    import('./vendor/three/three-gltf.min.js').then(({ GLTFLoader, MeshoptDecoder }) => {
+      const loader = new GLTFLoader();
+      if (MeshoptDecoder) loader.setMeshoptDecoder(MeshoptDecoder);
+      return loader.loadAsync(modelUrl);
+    }).then((gltf) => {
+      group.visible = false;
+      gltf.scene.scale.setScalar(0.84);
+      scene.add(gltf.scene);
+    }).catch(() => { /* остаётся процедурная сцена */ });
+  }
 }
 
 // сцену собираем в простое после загрузки страницы, а не во время неё
