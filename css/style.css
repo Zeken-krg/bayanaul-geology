@@ -1307,25 +1307,28 @@ html[data-page=cabinet]:not(.cab-dark) .drop{background:#fafafc;border-radius:18
 html[data-page=cabinet]:not(.cab-dark) .sub,html[data-page=cabinet]:not(.cab-dark) .dhint,html[data-page=cabinet]:not(.cab-dark) .demo{color:var(--mute)}
 
 /* ===== раздел «Объекты» на телефоне: подсказка, список карточек, полноэкранное окно с фото ===== */
-.objhint,.objlist{display:none}
+/* список объектов и подсказка: на телефоне и на компьютере */
+.objhint{display:block;margin:16px 0 12px;padding:10px 14px;border-radius:12px;background:#f5f5f7;color:var(--mute);font-size:14.5px;line-height:1.35;text-align:center}
+.objlist{display:grid;gap:18px;margin:26px 0 6px}
+.olh{margin:0;font-size:24px}
+.olr{display:grid;gap:8px}
+.olrn{font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--red)}
+.olc{display:grid;grid-template-columns:64px 1fr;grid-template-areas:"t x" "t e";column-gap:14px;align-items:center;width:100%;min-height:76px;padding:6px 14px 6px 6px;border:0;border-radius:16px;background:#fff;text-align:left;font:inherit;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.06),0 6px 20px rgba(0,0,0,.07);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s var(--eo)}
+button.olc:active{transform:scale(.98)}
+.olt{grid-area:t;display:block;width:64px;height:64px;border-radius:12px;overflow:hidden;background:#e9ebee}
+.olt img{display:block;width:64px;height:64px;object-fit:cover}
+.olt i{display:block;width:100%;height:100%;background:radial-gradient(circle at 50% 42%,#fff 0 22%,transparent 24%),#e4b4b6}
+.olx{grid-area:x;display:grid;gap:1px;min-width:0;align-self:end}
+.olx b{font-size:17px;line-height:1.2}
+.olx span{font-size:14px;color:var(--mute);line-height:1.3}
+.olc em{grid-area:e;align-self:start;font-style:normal;font-size:12.5px;color:var(--red);font-weight:600}
+.olcta{margin:6px 0 0;text-align:center;color:var(--mute);font-size:16px}
+@media(min-width:701px){.objhint{max-width:560px;margin:0 auto 8px}.objlist{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:24px 20px;margin-top:40px}.objlist>.olh,.objlist>.olcta{grid-column:1/-1}}
+@media(min-width:701px) and (max-width:1000px){.objlist{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){
-  .objhint{display:block;margin:16px 0 12px;padding:10px 14px;border-radius:12px;background:#f5f5f7;color:var(--mute);font-size:14.5px;line-height:1.35;text-align:center}
   /* подписи городов: только там, где есть объекты, иначе они налезают друг на друга */
   #kzmap:not(.zoomed) .city:not(.keep){display:none}
   #works #kzmap{overflow:hidden}
-  .objlist{display:grid;gap:18px;margin:26px 0 6px}
-  .olh{margin:0;font-size:24px}
-  .olr{display:grid;gap:8px}
-  .olrn{font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--red)}
-  .olc{display:grid;grid-template-columns:64px 1fr;grid-template-areas:"t x" "t e";column-gap:14px;align-items:center;width:100%;min-height:76px;padding:6px 14px 6px 6px;border:0;border-radius:16px;background:#fff;text-align:left;font:inherit;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.06),0 6px 20px rgba(0,0,0,.07);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s var(--eo)}
-  button.olc:active{transform:scale(.98)}
-  .olt{grid-area:t;display:block;width:64px;height:64px;border-radius:12px;overflow:hidden;background:#e9ebee}
-  .olt img{display:block;width:64px;height:64px;object-fit:cover}
-  .olt i{display:block;width:100%;height:100%;background:radial-gradient(circle at 50% 42%,#fff 0 22%,transparent 24%),#e4b4b6}
-  .olx{grid-area:x;display:grid;gap:1px;min-width:0;align-self:end}
-  .olx b{font-size:17px;line-height:1.2}
-  .olx span{font-size:14px;color:var(--mute);line-height:1.3}
-  .olc em{grid-area:e;align-self:start;font-style:normal;font-size:12.5px;color:var(--red);font-weight:600}
   .olc.off{background:#f5f5f7;box-shadow:none}.olc.off .olt{opacity:.55}.olc.off em{color:var(--mute);font-weight:500}
   /* окно с фото: на весь экран, сплошной фон (без просвечивающей шапки), крупная кнопка закрытия */
   .pm{padding:0;background:#0f1113;-webkit-backdrop-filter:none;backdrop-filter:none;place-items:stretch}
@@ -1508,3 +1511,29 @@ footer a:focus-visible,.soc.dk a:focus-visible{outline-color:var(--ap-red)}
 /* нижняя панель на телефоне */
 .mbar{background:rgba(251,251,253,.85);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:1px solid rgba(0,0,0,.08)}
 html[data-page=cabinet] .hcta{display:none}
+/* главная: карточки «Наши объекты» и «Своя спецтехника» */
+.teas{background:var(--ap-bg);padding-top:0}
+.teas .wrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.tea{display:flex;flex-direction:column;background:#fff;border-radius:28px;overflow:hidden;text-decoration:none;color:var(--ap-ink);box-shadow:var(--ap-sh)}
+.tea img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.teab{display:grid;gap:8px;padding:24px clamp(24px,3vw,36px) 30px}
+.teab b{font-size:clamp(24px,2.4vw,30px);font-weight:700;letter-spacing:-.02em;line-height:1.15}
+.teab span{color:var(--ap-mute);font-size:17px;line-height:1.45}
+.teab em{font-style:normal;color:var(--ap-red);font-size:17px;margin-top:4px}
+@media(hover:hover){.tea:hover img{transform:scale(1.03)}.tea:hover em{text-decoration:underline}button.olc:hover{box-shadow:0 1px 2px rgba(0,0,0,.08),0 10px 28px rgba(0,0,0,.12)}}
+@media(prefers-reduced-motion:reduce){.tea img{transition:none}}
+@media(max-width:700px){.teas .wrap{grid-template-columns:minmax(0,1fr)}}
+/* заявка: на компьютере контакты слева под заголовком, форма справа; на телефоне форма сразу под заголовком */
+.req .wrap{grid-template-areas:"h f" "c f";grid-template-rows:auto 1fr;row-gap:0}
+.rqh{grid-area:h}.rqc{grid-area:c}.req .fcard{grid-area:f}
+@media(max-width:900px){.req .wrap{grid-template-areas:"h" "f" "c";grid-template-rows:none;row-gap:28px}.rqc .cl{margin-top:0}}
+/* ответ после отправки заявки */
+.ok h3{margin:0 0 6px;font-size:20px}
+.ok p{margin:0}
+.ok.warn{background:#fff8e6;border-color:#f1d79a}
+.form[hidden]{display:none}
+.form button[disabled]{opacity:.6;cursor:progress}
+/* плашка cookies: короче, на телефоне в одну-две строки */
+@media(max-width:900px){.ckb{padding:10px 12px;gap:10px;border-radius:14px}.ckb p{font-size:13px;line-height:1.35}.ckb .btn{min-height:40px;padding:0 16px}}
+/* текстовые ссылки «Смотреть услуги ›» и т.п.: на телефоне в них легко попасть пальцем */
+@media(pointer:coarse),(max-width:700px){.tlink{display:inline-flex;align-items:center;min-height:44px}}

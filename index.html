@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="media/icon-192.png">
 <link rel="apple-touch-icon" href="media/apple-touch-icon.png">
 <meta name="theme-color" content="#e31e24">
-<link rel="stylesheet" href="css/style.min.css?v=d9b23def">
+<link rel="stylesheet" href="css/style.min.css?v=281e102a">
 </head>
 <body>
 
@@ -55,6 +55,19 @@
   <div class="wrap">
     <h2>Что мы делаем. <span>Четыре направления, одна бригада.</span></h2>
     <div class="cards" id="cards"></div>
+  </div>
+</section>
+
+<section class="band teas" id="proof" data-pg="home" aria-label="Объекты и техника">
+  <div class="wrap">
+    <a class="tea" href="#works">
+      <img src="media/teaser/objects.webp" width="900" height="600" alt="Бригада Bayanaul Geology на объекте в Приозёрске" loading="lazy">
+      <span class="teab"><b>Наши объекты</b><span>Карта работ по областям Казахстана, фото и видео с объектов.</span><em>Смотреть объекты ›</em></span>
+    </a>
+    <a class="tea" href="#equipment">
+      <img src="media/teaser/equipment.webp" width="900" height="600" alt="Буровая установка на базе УАЗ Профи" loading="lazy">
+      <span class="teab"><b>Своя спецтехника</b><span>Буровые установки на ЗИЛ, Урале и УАЗ: характеристики и фото.</span><em>Вся техника ›</em></span>
+    </a>
   </div>
 </section>
 
@@ -154,9 +167,11 @@
 
 <section class="band req" id="request" data-pg="home request">
   <div class="wrap">
-    <div>
+    <div class="rqh">
       <h2>Оставьте заявку</h2>
       <p class="lead">Расскажите об объекте и задаче — перезвоним, уточним детали и назовём сроки и стоимость.</p>
+    </div>
+    <div class="rqc">
       <div class="cl">
         <a href="tel:+77472792271"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></span><span><small>Телефон, консультация</small><b><span data-phone>+7 747 279 22 71</span></b></span></a>
         <a href="https://wa.me/77472792271"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M3 21l1.7-5A8.5 8.5 0 1 1 8 19.4z"/><path d="M9 9.5c.5 2 2.5 4 4.5 4.5l1.2-1.2 1.8.8v1.6c-3.6.3-7.7-3.8-7.4-7.4h1.6l.8 1.8z"/></svg></span><span><small>WhatsApp</small><b>Написать сообщение</b></span></a>
@@ -202,7 +217,7 @@
     </div>
     <div>
       <h3>Услуги</h3>
-      <a href="#services">Инженерная геология</a><a href="#services">Гидрогеология и скважины</a><a href="#services">Геодезия</a><a href="#services">Разведка ТПИ</a>
+      <a href="#services">Инженерная геология</a><a href="#services">Гидрогеология и скважины</a><a href="#services">Геодезия</a><a href="#services">Разведка ТПИ</a><a href="#works">Наши объекты</a><a href="#equipment">Спецтехника</a>
     </div>
     <div>
       <h3>Связь</h3>
@@ -230,10 +245,10 @@
 
 <script>if(location.protocol==="file:")document.write('<script src="js/content.js"><\/script>')</script>
 <script src="js/util.js?v=c2f6a24e" defer></script>
-<script src="js/cookies.js?v=de2e9b57" defer></script>
-<script src="js/app.js?v=ebd67fa3" defer></script>
+<script src="js/cookies.js?v=ac0997d4" defer></script>
+<script src="js/app.js?v=cbbc7f51" defer></script>
 <script src="js/config.js?v=0d0cb5ac" defer></script>
-<script src="js/cabinet.js?v=4a5a0d8e" defer></script>
+<script src="js/cabinet.js?v=ac22f63e" defer></script>
 <div class="mbar" aria-label="Быстрая связь"><a class="btn p" href="tel:+77472792271"><svg class="i" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Позвонить</a><a class="btn wa" href="https://wa.me/77472792271"><svg viewBox="0 0 24 24" fill="currentColor" width="22" height="22"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.6 14.2c-.2.7-1.4 1.3-2 1.4-.5.1-1.2.1-1.9-.1-.4-.1-1-.3-1.7-.6-3-1.3-4.9-4.3-5.1-4.5-.1-.2-1.2-1.6-1.2-3.1s.8-2.2 1-2.5c.3-.3.6-.4.8-.4h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.3.5-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.7-.1l.9-1.1c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.5.3.1.2.1.7-.1 1.4z"/></svg>WhatsApp</a></div>
 </body>
 </html>

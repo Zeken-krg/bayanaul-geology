@@ -5,7 +5,7 @@ const K='bg_cookies_ok';
 try{if(localStorage.getItem(K))return}catch(e){return}
 function show(){
   const d=document.createElement('div');d.className='ckb';d.setAttribute('role','region');d.setAttribute('aria-label','Уведомление о cookies');
-  d.innerHTML='<p>Сайт использует cookies и локальное хранилище браузера, чтобы работали вход в кабинет и сохранение сессии. Рекламных и отслеживающих cookies нет.</p><button class="btn p sm" type="button">Понятно</button>';
+  d.innerHTML='<p>Cookies нужны только для входа в кабинет. Рекламных и отслеживающих нет.</p><button class="btn p sm" type="button">Понятно</button>';
   const base=document.body.style.paddingBottom;
   const fit=()=>{document.body.style.paddingBottom='calc('+(parseInt(getComputedStyle(document.body).paddingBottom)||0)+'px + '+d.offsetHeight+'px)'};
   const off=()=>{document.body.style.paddingBottom=base;removeEventListener('resize',onr)};

@@ -158,17 +158,25 @@ test('карта: у точек нет видео-заглушек (example.mp4)
   }
 });
 
-test('объекты: список карточек виден только на телефоне, нажатие открывает окно с фото, свайп листает', async ({ page }) => {
+test('объекты: подсказка и список карточек видны и на телефоне, и на компьютере; нажатие открывает окно с фото, свайп листает', async ({ page }) => {
   await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
   await page.addInitScript(() => localStorage.setItem('bg_cookies_ok', '1'));
   await page.goto('/#works');
   await page.waitForSelector('.olc', { state: 'attached' });
   const phone = await page.evaluate(() => matchMedia('(max-width:700px)').matches);
-  if (!phone) { await expect(page.locator('.objlist')).toBeHidden(); return; }
   await expect(page.locator('.objhint')).toBeVisible();
+  await expect(page.locator('.objlist')).toBeVisible();
+  await expect(page.locator('.olcta a[href="#request"]')).toBeVisible();
   const cards = page.locator('button.olc');
   expect(await cards.count()).toBeGreaterThan(3);
-  expect(await page.locator('div.olc.off').count(), 'карточки без фото не должны быть кнопками').toBeGreaterThan(0);
+  expect(await page.locator('div.olc.off').count(), 'в списке нет карточек «фото скоро»: объекты без фото и видео остаются только точками на карте').toBe(0);
+  if (!phone) {
+    await cards.filter({ hasText: 'Абай' }).first().click();
+    await expect(page.locator('#pm.open')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#pm.open')).toHaveCount(0);
+    return;
+  }
   const over = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
   expect(over, 'список объектов шире экрана').toBe(false);
   await page.locator('button.olc', { hasText: 'Абай' }).first().click();
