@@ -98,7 +98,7 @@ const files = readdirSync(join(ROOT, 'content')).filter((f) => f.endsWith('.json
 const content = Object.fromEntries(files.map((f) => [f, JSON.parse(read('content/' + f))]));
 
 test('content/*.json: валидный JSON, ожидаемые типы', () => {
-  for (const f of ['news', 'gallery', 'services', 'team', 'awards', 'equipment', 'partners']) assert.ok(Array.isArray(content[f + '.json']), f);
+  for (const f of ['news', 'gallery', 'services', 'team', 'equipment', 'partners']) assert.ok(Array.isArray(content[f + '.json']), f);
   assert.equal(typeof content['settings.json'], 'object');
 });
 

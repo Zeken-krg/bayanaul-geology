@@ -71,10 +71,9 @@ test('новости: «Показать ещё» подгружает порц�
   p.close();
 });
 
-test('лайтбокс оборудования и наград: открытие, листание по кругу, закрытие', async () => {
+test('лайтбокс оборудования: открытие, листание по кругу, закрытие', async () => {
   const eq = [{ name: 'Буровая', photo: 'media/logo-mark.png', photos: ['media/logo-mark.png', 'media/logo-mark.png'], text: 'т', specs: [{ label: 'a', value: 'b' }] }];
-  const aw = [{ title: 'Диплом', year: '2025', image: 'media/logo-mark.png' }, { title: 'Без картинки', year: '', image: '' }];
-  const p = await openPage({ hash: 'equipment', beforeParse: mockContent({ 'content/equipment.json': eq, 'content/awards.json': aw }) }); const { d, w } = p;
+  const p = await openPage({ hash: 'equipment', beforeParse: mockContent({ 'content/equipment.json': eq}) }); const { d, w } = p;
   await waitFor(() => d.querySelector('#eql .eqp'), { msg: 'оборудование' });
   const lb = d.getElementById('lb');
   click(d.querySelector('#eql .eqp')); assert.ok(lb.classList.contains('open'));
@@ -82,16 +81,12 @@ test('лайтбокс оборудования и наград: открыти�
   click(d.querySelector('#lbthumbs .lbth')); key(w, d.body, 'ArrowRight');
   click(d.getElementById('lbx')); assert.ok(!lb.classList.contains('open'));
   click(d.querySelector('#eql .eqth')); assert.ok(lb.classList.contains('open')); key(w, d.body, 'Escape'); assert.ok(!lb.classList.contains('open'));
-  await waitFor(() => d.querySelector('#awardl .aw'), { msg: 'награды' });
-  const [a1, a2] = d.querySelectorAll('#awardl .aw');
-  click(a2); assert.ok(!lb.classList.contains('open'), 'награда без картинки ничего не открывает');
-  click(a1); assert.ok(lb.classList.contains('open')); click(lb); assert.ok(!lb.classList.contains('open'), 'клик по фону закрывает');
   assert.deepEqual(p.errors, []);
   p.close();
 });
 
 test('лицензия: кнопка открывает просмотрщик, ✕ и Escape закрывают, Ctrl+S/P/C заблокированы', async () => {
-  const p = await openPage({ hash: 'awards' }); const { d, w } = p;
+  const p = await openPage({ hash: 'license' }); const { d, w } = p;
   const dv = d.getElementById('dv'), lo = d.getElementById('licopen');
   click(lo); assert.ok(dv.classList.contains('open')); assert.equal(d.querySelectorAll('#dvs .dvp').length, 3);
   const ev = new w.KeyboardEvent('keydown', { key: 's', ctrlKey: true, bubbles: true, cancelable: true }); d.dispatchEvent(ev); assert.equal(ev.defaultPrevented, true);

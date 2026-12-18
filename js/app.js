@@ -47,11 +47,12 @@ const sel=document.getElementById('f-svc');
 }
 /* Разделы-страницы: пункт меню показывает только свой раздел */
 {
-  const PAGES=['services','works','equipment','team','awards','news','request','cabinet'];
+  const PAGES=['services','works','equipment','team','news','request','cabinet'];
   const secs=[...document.querySelectorAll('[data-pg]')],links=[...document.querySelectorAll('[data-nav]')],pn=document.getElementById('pgnav');
   const route=()=>{
     const h=decodeURIComponent(location.hash.slice(1));
-    const page=PAGES.includes(h)?h:(h==='docs'||h==='admin'?'cabinet':(h===''||h==='top'?'home':null));
+    const lic=h==='license'||h==='awards'; /* старые ссылки #awards ведут к лицензии */
+    const page=PAGES.includes(h)?h:lic?'services':(h==='docs'||h==='admin'?'cabinet':(h===''||h==='top'?'home':null));
     if(!page)return; /* например #map — просто прокрутка */
     secs.forEach(x=>x.classList.toggle('off',!x.dataset.pg.split(' ').includes(page)));
     links.forEach(a=>a.classList.toggle('on',a.dataset.nav===page));
@@ -61,6 +62,7 @@ const sel=document.getElementById('f-svc');
     const mb=document.querySelector('.mbar');if(mb)mb.hidden=page==='cabinet'
     scrollTo({top:0,behavior:'instant'});
     if(page!=='home'){const t=document.getElementById(page);if(t)t.classList.remove('off')}
+    if(lic){const l=document.getElementById('license');if(l)l.scrollIntoView({behavior:'instant'})}
   };
   addEventListener('hashchange',route);route();
 }
@@ -341,10 +343,6 @@ const soon=t=>`<p class="soon">${t}</p>`;
 const renderTeam=t=>{document.querySelectorAll('[data-nav="team"]').forEach(a=>{a.hidden=!t.length}); /* пока людей нет, раздела в меню нет */
   if(!t.length){document.getElementById('teaml').innerHTML=soon('Информация о руководстве скоро появится.');return}
   document.getElementById('teaml').innerHTML=t.map(p=>`<article class="tm"><div class="tph">${p.photo?`<img src="${esc(p.photo)}" alt="${esc(p.name)}" loading="lazy">`:PERSON}</div><div class="tb"><h3>${esc(p.name)}</h3><div class="trole">${esc(p.role)}</div>${p.text?`<p>${esc(p.text)}</p>`:''}</div></article>`).join('')};
-let AW=[];
-const CERT='<svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><path d="M9 13.5 7.5 21l4.5-2.5 4.5 2.5L15 13.5"/></svg>';
-const renderAwards=a=>{AW=a;if(!a.length){document.getElementById('awardl').innerHTML=soon('Награды и сертификаты скоро появятся.');return}document.getElementById('awardl').innerHTML=a.map((x,i)=>`<button class="aw" data-a="${i}"${x.image?'':' style="cursor:default"'}><div class="aph">${x.image?`<img src="${esc(x.image)}" alt="${esc(x.title)}" loading="lazy">`:`<div class="ph">${CERT}</div>`}</div><div class="ab"><b>${esc(x.title)}</b>${x.year?`<span>${esc(x.year)}</span>`:''}</div></button>`).join('')};
-document.getElementById('awardl').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const x=AW[+b.dataset.a];if(x&&x.image)openImg(x.image,[x.title,x.year].filter(Boolean).join(', '))});
 {const LIC=['media/license/lic-1.jpg','media/license/lic-2.jpg','media/license/lic-3.jpg'];
  const dv=document.getElementById('dv');document.body.appendChild(dv);const dvs=document.getElementById('dvs'),dvc=document.getElementById('dvc');let dvLast=null;
  const dvOpen=()=>{dvLast=document.activeElement;dvs.innerHTML=LIC.map((u,k)=>`<div class="dvp"><img src="${u}" alt="Лицензия, страница ${k+1}" draggable="false"></div>`).join('');dvs.scrollTop=0;dvc.textContent='Страница 1 из '+LIC.length;dv.classList.add('open');dv.setAttribute('aria-hidden','false');document.documentElement.style.overflow='hidden';dvs.focus({preventScroll:true})};
@@ -358,11 +356,10 @@ document.getElementById('awardl').addEventListener('click',e=>{const b=e.target.
  lb.addEventListener('contextmenu',e=>e.preventDefault());
  document.addEventListener('keydown',e=>{if(!lb.classList.contains('open'))return;if((e.ctrlKey||e.metaKey)&&/^[spcua]$/i.test(e.key))e.preventDefault()});
  lbi.addEventListener('dragstart',e=>e.preventDefault());}
-Promise.all([J('content/settings.json'),J('content/services.json'),J('content/gallery.json'),J('content/news.json'),J('content/team.json'),J('content/awards.json'),J('content/equipment.json'),J('content/partners.json')]).then(([st,sv,gl,nw,tm,aw,eq,pt])=>{
+Promise.all([J('content/settings.json'),J('content/services.json'),J('content/gallery.json'),J('content/news.json'),J('content/team.json'),J('content/equipment.json'),J('content/partners.json')]).then(([st,sv,gl,nw,tm,eq,pt])=>{
   if(Array.isArray(pt))renderPartners(pt);
   if(Array.isArray(eq))renderEq(eq);
   if(Array.isArray(tm))renderTeam(tm);
-  if(Array.isArray(aw))renderAwards(aw);
   if(st)applySettings(st);
   if(Array.isArray(sv)){svc=sv;renderSvc()}
   if(Array.isArray(gl))gal=gl;
