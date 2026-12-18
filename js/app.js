@@ -75,7 +75,9 @@ const IC={
  ok:'<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>'
 };
 let svc=[];const SVCI=['geo','water','survey','ore'];
-const renderSvc=()=>{document.getElementById('cards').innerHTML=svc.map((s,i)=>`<article class="card"><div class="ic">${IC[SVCI[i%4]]}</div><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p><ul>${(s.items||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul><a class="more btn o" href="#request" data-svc="${esc(s.title)}">Заказать эту услугу</a></article>`).join('');
+/* фото к услугам (по порядку в content/services.json); для пятой и дальше услуги фото нет — карточка без него */
+const SVCP=['media/svc/geo.webp','media/svc/water.webp','media/svc/survey.webp','media/svc/ore.webp'];
+const renderSvc=()=>{document.getElementById('cards').innerHTML=svc.map((s,i)=>`<article class="card">${SVCP[i]?`<div class="cimg"><img src="${SVCP[i]}" alt="" width="900" height="558" loading="lazy"></div>`:''}<div class="ic">${IC[SVCI[i%4]]}</div><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p><ul>${(s.items||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul><a class="more btn o" href="#request" data-svc="${esc(s.title)}">Заказать эту услугу</a></article>`).join('');
   sel.innerHTML=[...svc.map(s=>s.title),'Комплексные изыскания','Другое'].map(t=>`<option>${esc(t)}</option>`).join('')};
 
 let gal=[];
