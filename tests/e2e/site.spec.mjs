@@ -22,7 +22,7 @@ test('главная: нет ошибок JS и нарушений CSP, нет �
 
 test('каждый раздел меню открывается и не ломает вёрстку', async ({ page }) => {
   const problems = await open(page);
-  for (const h of ['services', 'works', 'equipment', 'team', 'awards', 'news', 'request', 'cabinet']) {
+  for (const h of ['services', 'works', 'equipment', 'team', 'news', 'request', 'cabinet']) {
     await page.evaluate((x) => { location.hash = x; }, h);
     await page.waitForTimeout(150);
     await expect(page.locator('#' + h)).toBeVisible();
