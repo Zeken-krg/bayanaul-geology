@@ -9,7 +9,7 @@
 import * as THREE from './vendor/three/three-bundle.min.js';
 import { OrbitControls } from './vendor/three/three-bundle.min.js';
 
-(function () {
+function boot() {
   const host = document.querySelector('.hframe');
   if (!host) return;
 
@@ -24,6 +24,11 @@ import { OrbitControls } from './vendor/three/three-bundle.min.js';
   // тени и окружение для бликов (металл штанги, блеск воды) — только на компьютере:
   // на телефоне эта сцена и так на пределе (см. docs), не добавляем ей веса
   const desktopQuality = window.matchMedia && window.matchMedia('(min-width: 821px) and (pointer: fine)').matches;
+  // слабые телефоны и экономия трафика — не грузим сцену вовсе, остаётся лёгкий CSS-фон
+  if (!desktopQuality) {
+    const c = navigator.connection;
+    if ((c && c.saveData) || (navigator.hardwareConcurrency || 8) <= 2) return;
+  }
 
   const mount = document.createElement('div');
   mount.className = 'h3d';
@@ -33,9 +38,9 @@ import { OrbitControls } from './vendor/three/three-bundle.min.js';
 
   let renderer;
   try {
-    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
+    renderer = new THREE.WebGLRenderer({ antialias: desktopQuality, alpha: true, powerPreference: 'low-power' });
   } catch (e) { mount.remove(); return; }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, desktopQuality ? 2 : 1.5));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   if (desktopQuality) {
     renderer.shadowMap.enabled = true;
@@ -523,7 +528,10 @@ import { OrbitControls } from './vendor/three/three-bundle.min.js';
       loadImg(BASE + 'rusty_painted_metal_diff_512.jpg'),
     ]).then(([dirt, pebble, grass, metal]) => {
       photo.dirt = dirt; photo.pebble = pebble; photo.grass = grass; photo.metal = metal;
-      sidePaint.repaint(); cutawayPaint.repaint(); topPaint.repaint(); rodPaint.repaint(); bitRepaint();
+      // перерисовка по одной текстуре за простой — не одной длинной паузой
+      const idle = window.requestIdleCallback || ((f) => setTimeout(f, 50));
+      const jobs = [sidePaint.repaint, cutawayPaint.repaint, topPaint.repaint, rodPaint.repaint, bitRepaint];
+      (function next() { const j = jobs.shift(); if (j) idle(() => { j(); next(); }); })();
     });
   })();
 
@@ -532,8 +540,19 @@ import { OrbitControls } from './vendor/three/three-bundle.min.js';
   const DRILL_CYCLE = DESCEND + HOLD + RETRACT;
 
   const t0 = performance.now();
-  function animate() {
-    requestAnimationFrame(animate);
+  // рисуем только пока блок на экране и вкладка активна; на телефоне — не чаще ~30 к/с
+  let onScreen = true, rafId = 0, lastFrame = 0;
+  function wake() { if (!rafId && onScreen && !document.hidden) rafId = requestAnimationFrame(animate); }
+  if (window.IntersectionObserver) {
+    new IntersectionObserver((e) => { onScreen = e[e.length - 1].isIntersecting; wake(); }).observe(host);
+  }
+  document.addEventListener('visibilitychange', wake);
+  function animate(now) {
+    rafId = 0;
+    if (!onScreen || document.hidden) return;
+    rafId = requestAnimationFrame(animate);
+    if (!desktopQuality && now - lastFrame < 30) return;
+    lastFrame = now;
     const t = (performance.now() - t0) / 1000;
     if (!reduceMotion) {
       group.position.y = -0.3 + Math.sin(t * 0.6) * 0.035;
@@ -601,5 +620,10 @@ import { OrbitControls } from './vendor/three/three-bundle.min.js';
     controls.update();
     renderer.render(scene, camera);
   }
-  animate();
-})();
+  animate(0);
+}
+
+// сцену собираем в простое после загрузки страницы, а не во время неё
+const whenIdle = window.requestIdleCallback || ((f) => setTimeout(f, 200));
+const start = () => whenIdle(boot, { timeout: 1500 });
+if (document.readyState === 'complete') start(); else window.addEventListener('load', start, { once: true });
