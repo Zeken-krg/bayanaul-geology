@@ -1484,9 +1484,14 @@ html:not([data-page=cabinet]) .bar .btn.o:hover{background:rgba(0,0,0,.05)}
 .step .n{transition:background .3s var(--eo),transform .3s var(--eo)}
 @media(hover:hover) and (pointer:fine){.steps:hover .step::after{opacity:.55}.step:hover::before,.step:hover::after{opacity:1}.step:hover .n{background:var(--ap-red);transform:scale(1.08)}}
 .step.tap::before,.step.tap::after{opacity:1}.step.tap .n{background:var(--ap-red);transform:scale(1.08)}
-.steps.rv .step{opacity:0;transition:opacity .6s var(--eo);transition-delay:calc(var(--i,0)*90ms)}
-.steps.rv.in .step{opacity:1}
-@media(prefers-reduced-motion:reduce){.step,.step::before,.step::after,.step .n{transition:none!important}.steps.rv .step{opacity:1}}
+/* появление по очереди, с 1-го этапа по 4-й: карточка всплывает снизу, номер мягко «выпрыгивает» */
+.steps.rv .step{opacity:0;transform:translateY(32px);transition:opacity .7s var(--eo),transform .8s var(--eo);transition-delay:calc(var(--i,0)*140ms)}
+.steps.rv .step .n{opacity:0;transform:scale(.4);transition:opacity .3s var(--eo),transform .6s cubic-bezier(.34,1.56,.64,1),background .3s var(--eo);transition-delay:calc(var(--i,0)*140ms + 250ms),calc(var(--i,0)*140ms + 250ms),0s}
+.steps.rv.in .step,.steps.rv.in .step .n{opacity:1;transform:none}
+.steps.rv.done .step,.steps.rv.done .step .n{transition-delay:0s}
+@media(hover:hover) and (pointer:fine){.steps.rv.done .step:hover .n{transform:scale(1.08)}}
+.steps.rv.done .step.tap .n{transform:scale(1.08)}
+@media(prefers-reduced-motion:reduce){.step,.step::before,.step::after,.step .n{transition:none!important}.steps.rv .step,.steps.rv .step .n{opacity:1;transform:none}}
 .wl div{background:#fff;border:0;border-radius:16px;padding:16px 18px}
 /* лицензия */
 #license .wrap{text-align:center}
