@@ -165,9 +165,11 @@ const soon=t=>`<p class="soon">${t}</p>`;
 const renderTeam=t=>{document.querySelectorAll('[data-nav="team"]').forEach(a=>{a.hidden=!t.length}); /* пока людей нет, раздела в меню нет */
   if(!t.length){document.getElementById('teaml').innerHTML=soon('Информация о руководстве скоро появится.');return}
   document.getElementById('teaml').innerHTML=t.map(p=>`<article class="tm"><div class="tph">${p.photo?`<img src="${esc(p.photo)}" alt="${esc(p.name)}" loading="lazy">`:PERSON}</div><div class="tb"><h3>${esc(p.name)}</h3><div class="trole">${esc(p.role)}</div>${p.text?`<p>${esc(p.text)}</p>`:''}</div></article>`).join('')};
-{const LIC=['media/license/lic-1.jpg','media/license/lic-2.jpg','media/license/lic-3.jpg'];
+{const LIC=['media/license/lic-1.webp','media/license/lic-2.webp','media/license/lic-3.webp'];
+ /* первую страницу лицензии качаем заранее, когда блок появляется на экране: по нажатию она открывается сразу */
+ {const lb=document.getElementById('license');if(lb&&window.IntersectionObserver){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();const im=new Image();im.decoding='async';im.src=LIC[0]}},{rootMargin:'300px'});io.observe(lb)}}
  const dv=document.getElementById('dv');document.body.appendChild(dv);const dvs=document.getElementById('dvs'),dvc=document.getElementById('dvc');let dvLast=null;
- const dvOpen=()=>{dvLast=document.activeElement;dvs.innerHTML=LIC.map((u,k)=>`<div class="dvp"><img src="${u}" alt="Лицензия, страница ${k+1}" draggable="false"></div>`).join('');dvs.scrollTop=0;dvc.textContent='Страница 1 из '+LIC.length;dv.classList.add('open');dv.setAttribute('aria-hidden','false');document.documentElement.style.overflow='hidden';dvs.focus({preventScroll:true})};
+ const dvOpen=()=>{dvLast=document.activeElement;dvs.innerHTML=LIC.map((u,k)=>`<div class="dvp"><img src="${u}" alt="Лицензия, страница ${k+1}" width="1241" height="1754" draggable="false"${k?' loading="lazy" decoding="async"':''}></div>`).join('');dvs.scrollTop=0;dvc.textContent='Страница 1 из '+LIC.length;dv.classList.add('open');dv.setAttribute('aria-hidden','false');document.documentElement.style.overflow='hidden';dvs.focus({preventScroll:true})};
  const dvClose=()=>{if(!dv.classList.contains('open'))return;dv.classList.remove('open');dv.setAttribute('aria-hidden','true');document.documentElement.style.overflow='';setTimeout(()=>{if(!dv.classList.contains('open'))dvs.innerHTML=''},350);if(dvLast&&dvLast.focus)dvLast.focus({preventScroll:true})};
  const lo=document.getElementById('licopen');if(lo)lo.addEventListener('click',dvOpen);
  document.getElementById('dvx').addEventListener('click',dvClose);
