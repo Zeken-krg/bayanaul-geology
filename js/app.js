@@ -108,6 +108,19 @@ S.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;for(const
 S.addEventListener('click',e=>{const c=e.target.closest('.step');if(c)for(const x of S.children)x.classList.toggle('tap',x===c)});
 if('IntersectionObserver' in window){S.classList.add('rv');const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();S.classList.add('in');setTimeout(()=>S.classList.add('done'),1400)}},{threshold:.2});io.observe(S)}}
 
+// Появление блоков при прокрутке: заголовки разделов и карточки мягко поднимаются по очереди.
+// Карточки дорисовываются из content/*.json позже, поэтому новые элементы ловим через MutationObserver.
+// После анимации классы снимаются, чтобы не мешать ховерам. Тень шапки при прокрутке.
+{const H=document.querySelector('header');if(H){const f=()=>H.classList.toggle('sc',scrollY>8);addEventListener('scroll',f,{passive:true});f()}}
+if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const SEL='.band:not(#cabinet):not(#works)>.wrap>:is(.kicker,h2,.lead,p),.strip>.wrap>*,#cards>.card,#eql>.eqc,#news .nfeat,#news .ncard,#teaml>.tm,#wl>div,#license :is(.licmark,.licpdf),.req :is(.fcard,.cl a)';
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const el=e.target;io.unobserve(el);el.classList.add('in');
+    setTimeout(()=>el.classList.remove('rvx','in'),900+(+el.style.getPropertyValue('--ri')||0)*90)}),{threshold:.12,rootMargin:'0px 0px -6% 0px'});
+  const scan=()=>{const seen=new Map();document.querySelectorAll(SEL).forEach(el=>{if(el.dataset.rv)return;el.dataset.rv=1;
+    const p=el.parentElement,n=seen.get(p)||0;seen.set(p,n+1);el.style.setProperty('--ri',Math.min(n,5));el.classList.add('rvx');io.observe(el)})};
+  scan();let t;new MutationObserver(()=>{clearTimeout(t);t=setTimeout(scan,30)}).observe(document.querySelector('main'),{childList:true,subtree:true});
+}
+
 const who=["Частные заказчики", "Строительные компании", "Проектные организации", "Застройщики", "Сельские хозяйства", "Промышленные предприятия", "Добывающие компании", "Государственные организации"];
 document.getElementById('wl').innerHTML=who.map(x=>`<div>${IC.ok}${x}</div>`).join('');
 
