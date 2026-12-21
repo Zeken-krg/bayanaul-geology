@@ -13,7 +13,12 @@ const NS='http://www.w3.org/2000/svg';
 /* широта/долгота → координаты карты content/kzmap.json (подобрано по 21 городу, ошибка < 2 px) */
 const CX=[-1105.499856,24.336497,-1.208831,0.000566,0.01179,0.001636],CY=[1168.157652,0.43605,0.054035,-0.002782,-0.38247,-0.001667];
 const proj=(la,lo)=>{const v=[1,lo,la,lo*lo,la*la,lo*la];let x=0,y=0;for(let i=0;i<6;i++){x+=CX[i]*v[i];y+=CY[i]*v[i]}return[x,y]};
-const parseCoords=s=>{const m=String(s||'').replace(/[°NnEeСсВв]/g,' ').match(/-?\d+(?:[.,]\d+)?/g);if(!m||m.length<2)return null;const a=+m[0].replace(',','.'),b=+m[1].replace(',','.');return(a>35&&a<60&&b>45&&b<90)?[a,b]:(b>35&&b<60&&a>45&&a<90)?[b,a]:null};
+/* координаты: «49.6357, 72.8296» или как в свойствах фото / Google: 49°38'08.41"N 72°49'46.42"E */
+const parseCoords=s=>{s=String(s||'');let a,b;
+  const dms=[...s.matchAll(/(\d+(?:[.,]\d+)?)\s*°\s*(?:(\d+(?:[.,]\d+)?)\s*['′’]\s*)?(?:(\d+(?:[.,]\d+)?)\s*(?:["″”]|'')\s*)?/g)];
+  if(dms.length>=2){const v=dms.slice(0,2).map(m=>+m[1].replace(',','.')+(m[2]?+m[2].replace(',','.')/60:0)+(m[3]?+m[3].replace(',','.')/3600:0));[a,b]=v}
+  else{const m=s.match(/-?\d+(?:[.,]\d+)?/g);if(!m||m.length<2)return null;a=+m[0].replace(',','.');b=+m[1].replace(',','.')}
+  return(a>35&&a<60&&b>45&&b<90)?[a,b]:(b>35&&b<60&&a>45&&a<90)?[b,a]:null};
 /* виды работ: короткое имя для фильтра определяем по тексту */
 const KINDS=[['igi','ИГИ',/инженерно-геолог|изыскан/i],['water','Скважины на воду',/бурени|скважин/i],['hydro','Гидрогеология',/гидрогеол/i],['geo','Геодезия',/геодез|топограф|съёмк|съемк/i],['tpi','Разведка ТПИ',/разведк|тпи|полезных/i]];
 const kindOf=w=>{for(const k of KINDS)if(k[2].test(w||''))return k[0];return'other'};

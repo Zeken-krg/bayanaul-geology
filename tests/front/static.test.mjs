@@ -146,9 +146,11 @@ test('objects.json: у каждого объекта есть название �
   assert.ok(Array.isArray(obj.points) && obj.points.length, 'нет объектов');
   for (const p of obj.points) {
     assert.ok(p.name, 'объект без названия');
-    const m = String(p.coords || '').match(/-?\d+(?:[.,]\d+)?/g);
-    assert.ok(m && m.length >= 2, `${p.name}: нет координат «широта, долгота»`);
-    const [la, lo] = m.map((x) => +x.replace(',', '.'));
+    const c = String(p.coords || ''), n = (x) => +String(x || 0).replace(',', '.');
+    const dms = [...c.matchAll(/(\d+(?:[.,]\d+)?)\s*°\s*(?:(\d+(?:[.,]\d+)?)\s*['′’]\s*)?(?:(\d+(?:[.,]\d+)?)\s*(?:["″”]|'')\s*)?/g)];
+    const m = dms.length >= 2 ? dms.slice(0, 2).map((d) => n(d[1]) + n(d[2]) / 60 + n(d[3]) / 3600) : (c.match(/-?\d+(?:[.,]\d+)?/g) || []).map(n);
+    assert.ok(m.length >= 2, `${p.name}: нет координат «широта, долгота»`);
+    const [la, lo] = m;
     assert.ok(la > 40 && la < 56 && lo > 46 && lo < 88, `${p.name}: координаты ${p.coords} вне Казахстана (сначала широта, потом долгота)`);
     for (const x of p.media || []) {
       assert.ok(['video', 'image'].includes(x.type), `${p.name}: тип медиа ${x.type}`);

@@ -30,7 +30,7 @@ content:
         list: true
         fields:
           - { name: name, label: Город или посёлок (так подписан объект), type: string, required: true }
-          - { name: coords, label: "Координаты: широта, долгота (например 49.8060, 73.0850 — скопируйте из 2ГИС, Яндекс или Google Карт)", type: string, required: true }
+          - { name: coords, label: "Координаты: широта, долгота (49.6357, 72.8296 или 49°38'08.41\"N 72°49'46.42\"E — из 2ГИС, Google Карт или свойств фото)", type: string, required: true }
           - { name: work, label: Вид работ (например Бурение скважин на воду), type: string }
           - { name: date, label: Когда работали (необязательно), type: date }
           - { name: place, label: Что за объект, коротко (необязательно, например ЖК, школа, водозабор), type: string }
