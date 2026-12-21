@@ -1702,3 +1702,54 @@ html[data-page=cabinet] .hcta{display:none}
   .wv-count{top:calc(30px + env(safe-area-inset-top));left:16px;z-index:5;color:#fff;font-weight:600}
 }
 @media(prefers-reduced-motion:reduce){.wk-pop,.wv.open{animation:none}.wk-mk .mk,.wk-rc img,#kzmap .rg{transition:none}}
+
+/* ===== Украшения публичного сайта (лёгкие: CSS и пара строк JS, без библиотек) ===== */
+/* выделение текста — фирменным красным */
+html:not([data-page=cabinet]) ::selection{background:var(--ap-red);color:#fff}
+/* появление блоков при прокрутке: классы ставит js/app.js и снимает после анимации */
+.rvx{opacity:0;transform:translateY(26px);transition:opacity .8s var(--eo),transform .8s var(--eo)!important;transition-delay:calc(var(--ri,0)*90ms)!important}
+.rvx.in{opacity:1;transform:none}
+/* первый экран: фото медленно «наезжает», под «под землёй» рисуется красная линия */
+.hpw{position:relative;overflow:hidden;border-radius:28px;margin-top:clamp(40px,5vw,56px);background:var(--ap-grey);isolation:isolate}
+.hpw .hphoto{margin-top:0;border-radius:0;transform-origin:50% 60%;animation:hkb 18s cubic-bezier(.2,.6,.3,1) both}
+@keyframes hkb{from{transform:scale(1.1)}to{transform:none}}
+.hmark{position:relative;white-space:nowrap}
+.hmark svg{position:absolute;left:-1%;bottom:-.1em;width:102%;height:.28em;overflow:visible;pointer-events:none}
+.hmark path{fill:none;stroke:var(--ap-red);stroke-width:5;stroke-linecap:round;vector-effect:non-scaling-stroke;stroke-dasharray:1;stroke-dashoffset:1;animation:hdraw 1s .65s var(--eo) forwards}
+@keyframes hdraw{to{stroke-dashoffset:0}}
+@media(max-width:600px){.hmark path{stroke-width:4}}
+/* «Выезжаем»: изолинии, как на геологической карте */
+.strip{position:relative;overflow:hidden}
+.strip::before{display:block;content:"";position:absolute;inset:0;background:url(../media/topo.svg) center/cover no-repeat;opacity:.75;pointer-events:none}
+/* подвал: те же изолинии, едва заметно */
+footer{position:relative}
+footer::before{content:"";position:absolute;left:0;right:0;top:0;height:min(460px,100%);background:var(--ap-ink);opacity:.22;-webkit-mask:url(../media/topo.svg) center top/cover no-repeat;mask:url(../media/topo.svg) center top/cover no-repeat;pointer-events:none}
+footer>.wrap{position:relative}
+/* шапка: тень при прокрутке и тонкая красная полоса «сколько прочитано» */
+html:not([data-page=cabinet]) header{transition:box-shadow .3s var(--eo)}
+html:not([data-page=cabinet]) header.sc{box-shadow:0 6px 24px rgba(0,0,0,.06)}
+@supports (animation-timeline:scroll()){
+  html:not([data-page=cabinet]) header::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--ap-red);transform-origin:0 50%;transform:scaleX(0);animation:hprog linear both;animation-timeline:scroll(root);pointer-events:none}
+  @keyframes hprog{to{transform:scaleX(1)}}
+}
+/* карточки услуг откликаются, как карточки техники */
+#cards .card{position:relative;transition:transform .45s var(--eo),box-shadow .45s var(--eo)}
+#cards .card h3{transition:color .3s var(--eo)}
+#cards .cimg img{transition:transform .8s var(--eo)}
+#cards .card::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--ap-red);transform:scaleX(0);transform-origin:0 50%;transition:transform .5s var(--eo);pointer-events:none}
+@media(hover:hover) and (pointer:fine){
+  #cards .card:hover{transform:translateY(-6px);box-shadow:0 22px 48px rgb(20 25 30/.12)}
+  #cards .card:hover .cimg img{transform:scale(1.06)}
+  #cards .card:hover h3{color:var(--ap-red)}
+  #cards .card:hover::after{transform:none}
+  #cards .card:hover a.more{background:var(--ap-red);border-color:var(--ap-red);color:#fff}
+}
+/* мелочи: пустое «Руководство» и подпись «Объекты» — по центру */
+#teaml>.soon{grid-column:1/-1;width:100%;max-width:560px;margin:0 auto 40px}
+#works .wk-eb{margin:0 auto 8px}
+@media(prefers-reduced-motion:reduce){
+  .rvx{opacity:1;transform:none;transition:none!important}
+  .hpw .hphoto,.hmark path{animation:none}.hmark path{stroke-dashoffset:0}
+  html:not([data-page=cabinet]) header::after{display:none}
+  #cards .card,#cards .card::after,#cards .cimg img{transition:none}#cards .card:hover{transform:none}
+}
