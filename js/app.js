@@ -106,7 +106,7 @@ document.getElementById('steps').innerHTML=steps.map((s,i)=>`<div class="step" s
 {const S=document.getElementById('steps');
 S.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;for(const c of S.children){const r=c.getBoundingClientRect();c.style.setProperty('--x',e.clientX-r.left+'px');c.style.setProperty('--y',e.clientY-r.top+'px')}});
 S.addEventListener('click',e=>{const c=e.target.closest('.step');if(c)for(const x of S.children)x.classList.toggle('tap',x===c)});
-if('IntersectionObserver' in window){S.classList.add('rv');const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();S.classList.add('in')}},{threshold:.2});io.observe(S)}}
+if('IntersectionObserver' in window){S.classList.add('rv');const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();S.classList.add('in');setTimeout(()=>S.classList.add('done'),1400)}},{threshold:.2});io.observe(S)}}
 
 const who=["Частные заказчики", "Строительные компании", "Проектные организации", "Застройщики", "Сельские хозяйства", "Промышленные предприятия", "Добывающие компании", "Государственные организации"];
 document.getElementById('wl').innerHTML=who.map(x=>`<div>${IC.ok}${x}</div>`).join('');
