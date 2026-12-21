@@ -1722,7 +1722,7 @@ html:not([data-page=cabinet]) ::selection{background:var(--ap-red);color:#fff}
 .strip::before{display:block;content:"";position:absolute;inset:0;background:url(../media/topo.svg) center/cover no-repeat;opacity:.75;pointer-events:none}
 /* подвал: те же изолинии, едва заметно */
 footer{position:relative}
-footer::before{content:"";position:absolute;left:0;right:0;top:0;height:min(460px,100%);background:var(--ap-ink);opacity:.22;-webkit-mask:url(../media/topo.svg) center top/cover no-repeat;mask:url(../media/topo.svg) center top/cover no-repeat;pointer-events:none}
+footer::before{content:"";position:absolute;inset:0;background:var(--ap-ink);opacity:.22;-webkit-mask:url(../media/topo.svg) center top/cover no-repeat;mask:url(../media/topo.svg) center top/cover no-repeat;pointer-events:none}
 footer>.wrap{position:relative}
 /* шапка: тень при прокрутке и тонкая красная полоса «сколько прочитано» */
 html:not([data-page=cabinet]) header{transition:box-shadow .3s var(--eo)}
