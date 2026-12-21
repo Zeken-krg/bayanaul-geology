@@ -196,7 +196,7 @@ let gal=[];
     pmStage.innerHTML=PM.map(m=>m.type==='video'
       ?`<div class="pmi"><video src="${esc(m.src)}" poster="${esc(m.poster||'')}" muted loop playsinline preload="${m.poster?'none':'metadata'}" disablepictureinpicture></video></div>`
       :`<div class="pmi"><img src="${esc(m.src)}" alt="${esc(pt.name)}" draggable="false"></div>`).join('');
-    pmTh.innerHTML=PM.map((m,k)=>`<button class="pmtb${m.type==='video'?' vid':''}" type="button" data-k="${k}" aria-label="${m.type==='video'?'Видео':'Фото'} ${k+1}"><img src="${esc(m.type==='video'?(m.poster||''):m.src)}" alt="" draggable="false"></button>`).join('');
+    pmTh.innerHTML=PM.map((m,k)=>`<button class="pmtb${m.type==='video'?' vid':''}" type="button" data-k="${k}" aria-label="${m.type==='video'?'Видео':'Фото'} ${k+1}"><img src="${esc(thumbOf(m.type==='video'?(m.poster||''):m.src))}" data-full="${esc(m.type==='video'?(m.poster||''):m.src)}" alt="" draggable="false" decoding="async"></button>`).join('');
     pm.classList.add('open');pm.setAttribute('aria-hidden','false');document.documentElement.style.overflow='hidden';
     pmShow(0);pm.querySelector('.pmx').focus({preventScroll:true});
   };
@@ -260,7 +260,7 @@ let gal=[];
 })();
 const lb=document.getElementById('lb'),lbi=document.getElementById('lbi'),lbc=document.getElementById('lbc');
 let LBSET=[],LBI=0;const lbprev=document.getElementById('lbprev'),lbnext=document.getElementById('lbnext'),lbthumbs=document.getElementById('lbthumbs');
-const lbThumbs=()=>{const multi=LBSET.length>1;lbprev.style.display=lbnext.style.display=multi?'grid':'none';lbthumbs.style.display=multi?'flex':'none';if(!multi){lbthumbs.innerHTML='';return}lbthumbs.innerHTML=LBSET.map((s,i)=>`<button class="lbth${i===LBI?' on':''}" data-i="${i}" aria-label="Фото ${i+1}"><img src="${esc(s)}" alt=""></button>`).join('');const on=lbthumbs.querySelector('.lbth.on');if(on)on.scrollIntoView({inline:'center',block:'nearest'})};
+const lbThumbs=()=>{const multi=LBSET.length>1;lbprev.style.display=lbnext.style.display=multi?'grid':'none';lbthumbs.style.display=multi?'flex':'none';if(!multi){lbthumbs.innerHTML='';return}lbthumbs.innerHTML=LBSET.map((s,i)=>`<button class="lbth${i===LBI?' on':''}" data-i="${i}" aria-label="Фото ${i+1}"><img src="${esc(thumbOf(s))}" data-full="${esc(s)}" alt="" decoding="async"></button>`).join('');const on=lbthumbs.querySelector('.lbth.on');if(on)on.scrollIntoView({inline:'center',block:'nearest'})};
 const showLb=i=>{if(!LBSET.length)return;LBI=(i%LBSET.length+LBSET.length)%LBSET.length;lbi.src=LBSET[LBI];lbThumbs()};
 const openSet=(list,i,cap,nowm)=>{lb.classList.toggle('nowm',!!nowm);LBSET=list||[];lbc.textContent=cap||'';lbi.alt=cap||'';showLb(i||0);lb.classList.add('open')};
 const openImg=(src,cap)=>openSet([src],0,cap);
@@ -331,10 +331,11 @@ const renderPartners=ps=>{const one=ps.map(p=>{const inner=p.logo?`<img src="${e
   const t=document.getElementById('mtrack');t.innerHTML=one+one.replace(/<(a|div) class="plogo"/g,'<$1 aria-hidden="true" tabindex="-1" class="plogo"');
   t.style.setProperty('--mdur',Math.max(20,ps.length*6)+'s');document.getElementById('partners').hidden=!ps.length};
 let EQ=[];
-/* превью 160 px лежат в media/equipment/t/*.webp (python build-thumbs.py); нет превью — показываем оригинал */
+/* превью 160 px лежат рядом с фото в папке t/ (media/equipment/t/*.webp и т. п., python build-thumbs.py); нет превью — показываем оригинал */
 const thumbOf=u=>String(u).replace(/^(.*\/)([^/]+)\.(jpe?g|png|webp)$/i,'$1t/$2.webp');
 const renderEq=e=>{EQ=e;document.getElementById('eql').innerHTML=e.map((x,i)=>{const ph=(x.photos&&x.photos.length)?x.photos:(x.photo?[x.photo]:[]);const main=ph[0]||'';const thumbs=ph.length>1?`<div class="eqthumbs">${ph.map((u,k)=>`<button class="eqth" data-ei="${i}" data-pi="${k}" aria-label="Открыть фото ${k+1}: ${esc(x.name)}"><img src="${esc(thumbOf(u))}" data-full="${esc(u)}" alt="${esc(x.name)}" loading="lazy"></button>`).join('')}</div>`:'';return `<article class="eqc"><div class="eqp" data-ei="${i}" data-pi="0">${main?'':''}${main?`<img src="${esc(main)}" alt="${esc(x.name)}" loading="lazy">`:''}${x.example?'<span class="eqbadge">Пример</span>':''}${ph.length>1?`<span class="eqcount">${ph.length} фото</span>`:''}</div><div class="eqb"><h3>${esc(x.name)}</h3>${thumbs}${x.text?`<p>${esc(x.text)}</p>`:''}${(x.specs||[]).length?`<table class="eqt"><tbody>${x.specs.map(r=>`<tr><td>${esc(r.label)}</td><td>${esc(r.value)}</td></tr>`).join('')}</tbody></table>`:''}<a class="btn o" href="#request">Заказать выезд</a></div></article>`}).join('')};
-document.getElementById('eql').addEventListener('error',e=>{const i=e.target;if(i.tagName==='IMG'&&i.dataset.full&&!i.dataset.fb){i.dataset.fb='1';i.src=i.dataset.full}},true);
+/* нет превью (не запускали build-thumbs.py после добавления фото) — показываем оригинал */
+document.addEventListener('error',e=>{const i=e.target;if(i.tagName==='IMG'&&i.dataset.full&&!i.dataset.fb){i.dataset.fb='1';i.src=i.dataset.full}},true);
 document.getElementById('eql').addEventListener('click',e=>{const t=e.target.closest('[data-ei]');if(!t)return;const x=EQ[+t.dataset.ei];if(!x)return;const list=(x.photos&&x.photos.length)?x.photos:(x.photo?[x.photo]:[]);if(list.length)openSet(list,+t.dataset.pi||0,x.name,true)});
 const PERSON='<svg viewBox="0 0 100 100"><circle cx="50" cy="34" r="20"/><path d="M8 100c2-24 20-38 42-38s40 14 42 38z"/></svg>';
 const soon=t=>`<p class="soon">${t}</p>`;

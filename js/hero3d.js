@@ -9,7 +9,7 @@
 import * as THREE from './vendor/three/three-bundle.min.js';
 import { OrbitControls } from './vendor/three/three-bundle.min.js';
 
-(function () {
+function initHero3D() {
   const host = document.querySelector('.hframe');
   if (!host) return;
 
@@ -35,7 +35,9 @@ import { OrbitControls } from './vendor/three/three-bundle.min.js';
   try {
     renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
   } catch (e) { mount.remove(); return; }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  // на телефоне экран с плотностью 3x рисовал бы в 9 раз больше пикселей, чем
+  // нужно глазу на такой маленькой сцене — ограничиваем 1.5x (компьютер — до 2x)
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, desktopQuality ? 2 : 1.5));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   if (desktopQuality) {
     renderer.shadowMap.enabled = true;
@@ -531,9 +533,28 @@ import { OrbitControls } from './vendor/three/three-bundle.min.js';
   const DESCEND = 9, HOLD = 3.2, RETRACT = 1.6;
   const DRILL_CYCLE = DESCEND + HOLD + RETRACT;
 
+  // Рисуем только когда блок виден на экране и вкладка открыта: раньше анимация
+  // крутилась всегда, даже при прокрутке вниз, и тормозила всю страницу на телефонах.
+  // На телефоне — не чаще 30 кадров/с: для медленного вращения этого хватает.
+  const FRAME_MS = desktopQuality ? 0 : 1000 / 31;
+  let inView = true, rafId = 0, lastFrame = 0;
+  const active = () => inView && !document.hidden;
+  function loop(now) {
+    rafId = 0;
+    if (!active()) return;
+    rafId = requestAnimationFrame(loop);
+    if (FRAME_MS && now - lastFrame < FRAME_MS) return;
+    lastFrame = now;
+    animate();
+  }
+  function wake() { if (!rafId && active()) rafId = requestAnimationFrame(loop); }
+  if (window.IntersectionObserver) {
+    new IntersectionObserver((es) => { inView = es[es.length - 1].isIntersecting; wake(); }).observe(host);
+  }
+  document.addEventListener('visibilitychange', wake);
+
   const t0 = performance.now();
   function animate() {
-    requestAnimationFrame(animate);
     const t = (performance.now() - t0) / 1000;
     if (!reduceMotion) {
       group.position.y = -0.3 + Math.sin(t * 0.6) * 0.035;
@@ -602,4 +623,15 @@ import { OrbitControls } from './vendor/three/three-bundle.min.js';
     renderer.render(scene, camera);
   }
   animate();
-})();
+  wake();
+}
+
+// Сцена строится (рисует текстуры, собирает геометрию) уже после того, как страница
+// загрузилась и браузер освободился — текст и кнопки появляются сразу, без подвисания;
+// до этого на месте 3D виден туманный CSS-фон (.hbg)
+function startHero3D() {
+  if (window.requestIdleCallback) requestIdleCallback(initHero3D, { timeout: 2000 });
+  else setTimeout(initHero3D, 200);
+}
+if (document.readyState === 'complete') startHero3D();
+else window.addEventListener('load', startHero3D, { once: true });
