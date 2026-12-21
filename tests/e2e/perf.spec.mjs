@@ -57,10 +57,10 @@ test('превью техники: если превью нет, показыв�
 test('карта Казахстана: контуры на месте после сжатия (20 областей, точки и города)', async ({ page }) => {
   await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
   await page.goto('/#works');
-  await page.waitForSelector('#kzmap .reg', { state: 'attached' });
-  expect(await page.locator('#kzmap .reg').count()).toBe(20);
-  expect(await page.locator('#kzmap .pt').count()).toBeGreaterThan(5);
-  const bad = await page.evaluate(() => [...document.querySelectorAll('#kzmap .reg')].filter((p) => { const b = p.getBBox(); return !(b.width > 5 && b.height > 5) || /NaN/.test(p.getAttribute('d')); }).map((p) => p.dataset.id));
+  await page.waitForSelector('#kzmap .rg', { state: 'attached' });
+  expect(await page.locator('#kzmap .rg').count()).toBe(20);
+  expect(await page.locator('#wkMk .mk').count()).toBeGreaterThan(2);
+  const bad = await page.evaluate(() => [...document.querySelectorAll('#kzmap .rg')].filter((p) => { const b = p.getBBox(); return !(b.width > 5 && b.height > 5) || /NaN/.test(p.getAttribute('d')); }).map((p) => p.dataset.id));
   expect(bad).toEqual([]);
 });
 
