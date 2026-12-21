@@ -118,12 +118,13 @@ const live={
   async upload(p){
     const c=await client(),vid=crypto.randomUUID(),path=vid+'/file.'+ext(p.file.name),mime=p.file.type||'application/octet-stream';
     const up=await c.storage.from('documents').upload(path,p.file,{contentType:mime,upsert:false});if(up.error)throw new Error(up.error.message);
+    let metaWarn='';
     const id=ck(await c.rpc('upload_document',{p_document:p.docId||null,p_object:null,p_request:null,p_type:p.type||null,p_title:p.title||null,p_version:vid,p_path:path,p_name:p.file.name,p_mime:mime,p_size:p.file.size,p_sha:await sha256(p.file),p_comment:p.comment||null}));
     if(!p.docId){const m={};if(p.number)m.doc_number=p.number;if(p.date)m.doc_date=p.date;if(p.keywords&&p.keywords.length)m.keywords=p.keywords;if(p.parent)m.parent_id=p.parent;if(isAdmin()){if(p.status)m.status=p.status;if(p.until)m.valid_until=p.until;if(p.signed)m.signed=true;if(p.paid)m.paid=true;if(p.amount)m.amount=p.amount}
-      if(Object.keys(m).length)await c.from('documents').update(m).eq('id',id)}
+      if(Object.keys(m).length){try{ck(await c.from('documents').update(m).eq('id',id))}catch(e){metaWarn=' Реквизиты (договор, статус, срок и т.п.) не сохранились: '+e.message+'. Откройте документ и заполните их заново.'}}}
     let idx='',dup='';try{const r=await fn('index-document',{version_id:vid});if(r&&r.duplicates&&r.duplicates.length)dup=' Внимание: такой же файл уже есть в документе «'+r.duplicates[0].title+'»'+(r.duplicates.length>1?' (и ещё '+(r.duplicates.length-1)+')':'')+'.';if(r&&r.status&&r.status!=='done')idx=r.message||''}catch(e){idx='Файл загружен, но не прочитан для поиска: '+e.message}
     if(p.ocr){try{const pages=await p.ocr;if(pages&&pages.some(x=>x.text&&x.text.trim().length>10)){const r=await fn('index-document',{version_id:vid,ocr_pages:pages});if(r&&r.status==='done')idx=''}else idx=idx||'Скан не удалось распознать: поиск по тексту недоступен.'}catch(e){idx='Файл загружен, но распознать скан не получилось: '+e.message}}
-    return idx||dup?(idx||'Документ загружен.')+dup:'';
+    return idx||dup||metaWarn?(idx||'Документ загружен.')+dup+metaWarn:'';
   },
   async update(id,m){const c=await client();try{ck(await c.from('documents').update(m).eq('id',id))}catch(e){denied(c,e,'изменение данных',id);throw e}},
   async setCurrent(vid){const c=await client();ck(await c.rpc('make_current_version',{p_version:vid}))},

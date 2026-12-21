@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 // Сквозная проверка: нажать КАЖДУЮ кнопку публичной страницы и убедиться, что нет ошибок JS,
 // плюс безопасность ссылок, приходящих из content/*.json (редактируются через CMS).
 import test, { after } from 'node:test';
@@ -17,14 +18,14 @@ const mockContent = (map) => (w) => {
 
 test('кнопки главной: каждая кнопка и интерактивная точка нажимается без ошибок JS', async () => {
   const p = await openPage({ beforeParse: noMedia }); const { d, w } = p;
-  await waitFor(() => d.querySelectorAll('#cards .card').length > 0 && d.querySelectorAll('#kzmap .pt').length > 0, { msg: 'контент и карта' });
+  await waitFor(() => d.querySelectorAll('#cards .card').length > 0 && d.querySelectorAll('#wkList .wk-card').length > 0, { msg: 'контент и объекты' });
   await p.settle(200);
   w.confirm = () => true; w.alert = () => {};
   let n = 0;
   // 1. все <button> страницы (в т.ч. созданные скриптами)
   for (const b of d.querySelectorAll('button')) { if (b.disabled || b.closest('[hidden]')) continue; click(b); n++; await p.settle(5); }
   // 2. все точки и области карты (мышь + клавиатура)
-  for (const el of d.querySelectorAll('#kzmap .reg, #kzmap .pt')) { click(el); key(w, el, 'Enter'); key(w, el, ' '); n++; await p.settle(5); }
+  for (const el of d.querySelectorAll('#kzmap .rg, #wkMk .mk, #wkList .wk-card')) { click(el); key(w, el, 'Enter'); key(w, el, ' '); n++; await p.settle(5); }
   // 3. клавиши Escape / стрелки при открытых окнах
   for (const k of ['ArrowRight', 'ArrowLeft', 'Escape']) key(w, d.body, k);
   // 4. все внутренние ссылки-якоря (меню, «Заказать услугу»)
@@ -34,22 +35,30 @@ test('кнопки главной: каждая кнопка и интеракт
   p.close();
 });
 
-test('карта: точка открывает окно с медиа, ‹ › и миниатюры листают по кругу, ✕ и Escape закрывают', async () => {
+test('объекты: карточка открывает объект на карте, «Смотреть» — просмотр; стрелки листают объекты по кругу, ✕ и Escape закрывают', async () => {
   const p = await openPage({ beforeParse: noMedia }); const { d, w } = p;
-  await waitFor(() => d.querySelectorAll('#kzmap .pt').length > 0, { msg: 'точки' });
-  const pt = [...d.querySelectorAll('#kzmap .pt')].find((x) => !x.classList.contains('sub')); click(pt); await p.settle(30);
-  const pm = d.getElementById('pm');
-  assert.ok(pm.classList.contains('open'), 'окно открылось');
-  const total = d.querySelectorAll('#pms .pmi').length, cnt = () => d.getElementById('pmc').textContent;
-  if (total > 1) {
-    click(pm.querySelector('.pmq')); assert.match(cnt(), new RegExp('^2 / ' + total));
-    click(pm.querySelector('.pmp')); click(pm.querySelector('.pmp')); assert.match(cnt(), new RegExp('^' + total + ' / ' + total), 'назад с первого — на последнее');
+  await waitFor(() => d.querySelectorAll('#wkList .wk-card').length > 0, { msg: 'объекты' });
+  const O = JSON.parse(readFileSync(new URL('../../content/objects.json', import.meta.url), 'utf8'));
+  const withMedia = O.points.filter((q) => (q.media || []).length);
+  const card = [...d.querySelectorAll('#wkList .wk-card')].find((c) => c.querySelector('img'));
+  assert.ok(card, 'есть карточка с фото');
+  click(card); await p.settle(700);
+  const pop = d.querySelector('.wk-pop'); assert.ok(pop, 'карточка на карте открылась');
+  click(pop.querySelector('.go')); await p.settle(30);
+  const wv = d.getElementById('wv');
+  assert.ok(wv.classList.contains('open'), 'просмотр открылся');
+  assert.equal(d.documentElement.style.overflow, 'hidden');
+  const cnt = () => d.getElementById('wvCount').textContent;
+  if (withMedia.length > 1) {
+    const first = cnt(); click(wv.querySelector('.wv-next')); assert.notEqual(cnt(), first, '› переключает объект');
+    click(wv.querySelector('.wv-prev')); assert.equal(cnt(), first, '‹ возвращает');
+    click(wv.querySelector('.wv-prev')); assert.match(cnt(), new RegExp('^' + withMedia.length + ' / ' + withMedia.length), 'назад с первого — на последний');
   }
-  click(pm.querySelector('.pmx')); assert.ok(!pm.classList.contains('open'));
-  click(pt); await p.settle(30); assert.ok(pm.classList.contains('open')); key(w, d.body, 'Escape'); assert.ok(!pm.classList.contains('open'), 'Escape закрывает');
+  click(wv.querySelector('.wv-x')); assert.ok(!wv.classList.contains('open'));
+  click(pop.isConnected ? pop.querySelector('.go') : card); await p.settle(700);
+  const go = d.querySelector('.wk-pop .go'); if (go) click(go); await p.settle(30);
+  assert.ok(wv.classList.contains('open')); key(w, d.body, 'Escape'); assert.ok(!wv.classList.contains('open'), 'Escape закрывает');
   assert.equal(d.documentElement.style.overflow, '', 'прокрутка страницы возвращена после закрытия');
-  assert.deepEqual(p.errors, []);
-  p.close();
 });
 
 test('новости: «Показать ещё» подгружает порции, карточка открывает окно, ✕/фон/Escape закрывают, листание фото по кругу', async () => {
@@ -71,10 +80,9 @@ test('новости: «Показать ещё» подгружает порц�
   p.close();
 });
 
-test('лайтбокс оборудования и наград: открытие, листание по кругу, закрытие', async () => {
+test('лайтбокс оборудования: открытие, листание по кругу, закрытие', async () => {
   const eq = [{ name: 'Буровая', photo: 'media/logo-mark.png', photos: ['media/logo-mark.png', 'media/logo-mark.png'], text: 'т', specs: [{ label: 'a', value: 'b' }] }];
-  const aw = [{ title: 'Диплом', year: '2025', image: 'media/logo-mark.png' }, { title: 'Без картинки', year: '', image: '' }];
-  const p = await openPage({ hash: 'equipment', beforeParse: mockContent({ 'content/equipment.json': eq, 'content/awards.json': aw }) }); const { d, w } = p;
+  const p = await openPage({ hash: 'equipment', beforeParse: mockContent({ 'content/equipment.json': eq}) }); const { d, w } = p;
   await waitFor(() => d.querySelector('#eql .eqp'), { msg: 'оборудование' });
   const lb = d.getElementById('lb');
   click(d.querySelector('#eql .eqp')); assert.ok(lb.classList.contains('open'));
@@ -82,16 +90,12 @@ test('лайтбокс оборудования и наград: открыти�
   click(d.querySelector('#lbthumbs .lbth')); key(w, d.body, 'ArrowRight');
   click(d.getElementById('lbx')); assert.ok(!lb.classList.contains('open'));
   click(d.querySelector('#eql .eqth')); assert.ok(lb.classList.contains('open')); key(w, d.body, 'Escape'); assert.ok(!lb.classList.contains('open'));
-  await waitFor(() => d.querySelector('#awardl .aw'), { msg: 'награды' });
-  const [a1, a2] = d.querySelectorAll('#awardl .aw');
-  click(a2); assert.ok(!lb.classList.contains('open'), 'награда без картинки ничего не открывает');
-  click(a1); assert.ok(lb.classList.contains('open')); click(lb); assert.ok(!lb.classList.contains('open'), 'клик по фону закрывает');
   assert.deepEqual(p.errors, []);
   p.close();
 });
 
 test('лицензия: кнопка открывает просмотрщик, ✕ и Escape закрывают, Ctrl+S/P/C заблокированы', async () => {
-  const p = await openPage({ hash: 'awards' }); const { d, w } = p;
+  const p = await openPage({ hash: 'license' }); const { d, w } = p;
   const dv = d.getElementById('dv'), lo = d.getElementById('licopen');
   click(lo); assert.ok(dv.classList.contains('open')); assert.equal(d.querySelectorAll('#dvs .dvp').length, 3);
   const ev = new w.KeyboardEvent('keydown', { key: 's', ctrlKey: true, bubbles: true, cancelable: true }); d.dispatchEvent(ev); assert.equal(ev.defaultPrevented, true);

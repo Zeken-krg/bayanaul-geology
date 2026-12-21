@@ -17,6 +17,33 @@ content:
       - { name: image, label: Фото (необязательно), type: image }
       - { name: link, label: Ссылка, например на пост в Instagram (необязательно), type: string }
 
+  - name: objects
+    label: Объекты на карте
+    type: file
+    path: content/objects.json
+    format: json
+    fields:
+      - { name: intro, label: Подзаголовок раздела (сейчас не показывается), type: string }
+      - name: points
+        label: Объекты
+        type: object
+        list: true
+        fields:
+          - { name: name, label: Город или посёлок (так подписан объект), type: string, required: true }
+          - { name: coords, label: "Координаты: широта, долгота (49.6357, 72.8296 или 49°38'08.41\"N 72°49'46.42\"E — из 2ГИС, Google Карт или свойств фото)", type: string, required: true }
+          - { name: work, label: Вид работ (например Бурение скважин на воду), type: string }
+          - { name: date, label: Когда работали (необязательно), type: date }
+          - { name: place, label: Что за объект, коротко (необязательно, например ЖК, школа, водозабор), type: string }
+          - { name: text, label: Описание (необязательно), type: text }
+          - name: media
+            label: Видео и фото (видео лучше вертикальное, до 20 МБ)
+            type: object
+            list: true
+            fields:
+              - { name: type, label: Тип, type: select, options: { values: [video, image] } }
+              - { name: src, label: Файл (видео .mp4 или фото), type: file }
+              - { name: poster, label: Обложка видео (кадр из видео, необязательно), type: image }
+
   - name: gallery
     label: Фото объектов
     type: file
@@ -68,17 +95,6 @@ content:
       - { name: role, label: Должность, type: string }
       - { name: text, label: Коротко о человеке (необязательно), type: text }
       - { name: photo, label: Фото (лучше вертикальное), type: image }
-
-  - name: awards
-    label: Достижения
-    type: file
-    path: content/awards.json
-    format: json
-    list: true
-    fields:
-      - { name: title, label: Название (грамота, сертификат, награда), type: string }
-      - { name: year, label: Год, type: string }
-      - { name: image, label: Фото или скан, type: image }
 
   - name: services
     label: Услуги

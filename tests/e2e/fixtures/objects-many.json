@@ -1,0 +1,122 @@
+{
+  "intro": "",
+  "points": [
+    {
+      "id": "k0",
+      "name": "Караганда",
+      "coords": "49.8060, 73.0850",
+      "work": "Бурение скважин",
+      "date": "",
+      "media": [
+        {
+          "type": "image",
+          "src": "media/objects/kar-1.jpg"
+        }
+      ]
+    },
+    {
+      "id": "k1",
+      "name": "Темиртау",
+      "coords": "50.0540, 72.9640",
+      "work": "Инженерно-геологические изыскания",
+      "date": "",
+      "media": []
+    },
+    {
+      "id": "k2",
+      "name": "Балхаш",
+      "coords": "46.8480, 74.9950",
+      "work": "Топографическая съёмка",
+      "date": "",
+      "media": []
+    },
+    {
+      "id": "p1",
+      "name": "Экибастуз",
+      "coords": "51.7230, 75.3230",
+      "work": "Геодезическое сопровождение",
+      "date": "",
+      "media": []
+    },
+    {
+      "id": "u1",
+      "name": "Жезказган",
+      "coords": "47.7830, 67.7670",
+      "work": "Бурение разведочных скважин",
+      "date": "",
+      "media": []
+    },
+    {
+      "id": "a1",
+      "name": "Аягоз",
+      "coords": "47.9650, 80.4390",
+      "work": "Гидрогеологические исследования",
+      "date": "",
+      "media": [
+        {
+          "type": "image",
+          "src": "media/objects/aya-1.jpg"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/aya-2.jpg"
+        }
+      ]
+    },
+    {
+      "id": "k3",
+      "name": "Шахтинск",
+      "coords": "49.7100, 72.5920",
+      "work": "Инженерно-геологические изыскания",
+      "date": "",
+      "media": []
+    },
+    {
+      "id": "k4",
+      "name": "Сарань",
+      "coords": "49.7930, 72.8530",
+      "work": "Геодезическое сопровождение",
+      "date": "",
+      "media": []
+    },
+    {
+      "id": "k5",
+      "name": "Абай",
+      "coords": "49°38'08.41\"N 72°49'46.42\"E",
+      "work": "Бурение скважин",
+      "date": "",
+      "media": [
+        {
+          "type": "video",
+          "src": "media/objects/abay-1.mp4",
+          "poster": "media/objects/abay-1-poster.jpg"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/abay-1.jpg"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/abay-2.jpg"
+        }
+      ]
+    },
+    {
+      "id": "k6",
+      "name": "Приозёрск",
+      "coords": "46.0300, 73.7000",
+      "work": "Гидрогеологические исследования",
+      "date": "",
+      "media": [
+        {
+          "type": "image",
+          "src": "media/objects/prio-1.jpg"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/prio-2.jpg"
+        }
+      ]
+    }
+  ]
+}

@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 import { openLive, loginAs } from './live.mjs';
 
 const SIZES = [[320, 568], [360, 740], [390, 844], [414, 896], [667, 375]];
-const SECTIONS = ['', 'services', 'works', 'equipment', 'team', 'awards', 'news', 'request', 'cabinet'];
+const SECTIONS = ['', 'services', 'works', 'equipment', 'team', 'news', 'request', 'cabinet'];
 
 const overflow = () => document.documentElement.scrollWidth - document.documentElement.clientWidth;
 // кнопки и ссылки на сенсорном экране не меньше 40 px (рекомендация 44); маркер карты 34×46 исключён сознательно
