@@ -73,11 +73,11 @@ test('вход сотрудника: открывается кабинет с в
   p.close();
 });
 
-test('вход руководителя: две вкладки — «Документы» и «Сотрудники»', async () => {
+test('вход руководителя: три вкладки — «Документы», «Заявки» и «Сотрудники»', async () => {
   const p = await openPage({ live: true, hash: 'cabinet', fake: world() });
   await login(p, 'admin@x.kz');
   await waitFor(() => p.d.querySelector('.wktabs button'));
-  assert.deepEqual([...p.d.querySelectorAll('.wktabs button')].map((b) => b.textContent), ['Документы', 'Сотрудники']);
+  assert.deepEqual([...p.d.querySelectorAll('.wktabs button')].map((b) => b.textContent), ['Документы', 'Заявки', 'Сотрудники']);
   assert.equal(p.d.querySelector('.wktabs').hidden, false);
   p.close();
 });

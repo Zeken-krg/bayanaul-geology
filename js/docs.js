@@ -395,15 +395,17 @@ function drawDocs(){
   document.querySelectorAll('.ditem [data-hist]').forEach(b=>fillHist(b.closest('.ditem')));
 }
 function bindFlt(){
-  const redo=()=>{const l=$('d-list');if(l){l.innerHTML=listHtml();document.querySelectorAll('.ditem [data-hist]').forEach(b=>fillHist(b.closest('.ditem')))}const c=$('d-fl');if(c){const w=$('f-clear');if(w)w.hidden=!fltOn();else if(fltOn())drawDocs()}};
+  const redo=()=>{const l=$('d-list');if(l){l.innerHTML=listHtml();document.querySelectorAll('.ditem [data-hist]').forEach(b=>fillHist(b.closest('.ditem')))}const w=$('f-clear');if(w)w.hidden=!fltOn();bindMore()};
   const on=(id,k,ev,get)=>{const e=$(id);if(e)e.addEventListener(ev,()=>{S.flt[k]=get(e);S.lim=30;redo()})};
   on('f-q','q','input',e=>e.value);on('f-status','status','change',e=>e.value);on('f-signed','signed','change',e=>e.value);on('f-year','year','change',e=>e.value);on('f-per','per','change',e=>e.value);on('f-rest','rest','change',e=>e.value);on('f-free','free','change',e=>e.checked);
   const clr=()=>{S.flt={q:'',status:'',signed:'',year:'',free:false,per:'',rest:''};S.lim=30;drawDocs()};
   const tg=$('f-tog');if(tg)tg.onclick=()=>{S.flOpen=!S.flOpen;const w=$('d-fl');if(w)w.classList.toggle('open',S.flOpen);tg.setAttribute('aria-expanded',String(S.flOpen))};
   const cnt=()=>{const t=$('f-tog');if(!t)return;const f=S.flt,n=[f.status,f.signed,f.year,f.free,f.per,f.rest].filter(Boolean).length;t.classList.toggle('on',!!n);let b=t.querySelector('.dflc');if(!n){if(b)b.remove();return}if(!b){b=document.createElement('span');b.className='dflc';t.appendChild(b)}b.textContent=n};
   ['f-status','f-signed','f-year','f-per','f-rest','f-free'].forEach(id=>{const e=$(id);if(e)e.addEventListener('change',cnt)});
-  const c=$('f-clear');if(c)c.onclick=clr;const c2=$('f-clear2');if(c2)c2.onclick=clr;
-  const mo=$('f-more');if(mo)mo.onclick=()=>{S.lim+=30;const l=$('d-list');if(l){l.innerHTML=listHtml();bindFlt()}};
+  const c=$('f-clear');if(c)c.onclick=clr;
+  /* кнопки внутри списка пересоздаются вместе с ним: подключаем заново после каждой перерисовки */
+  const bindMore=()=>{const c2=$('f-clear2');if(c2)c2.onclick=clr;const mo=$('f-more');if(mo)mo.onclick=()=>{S.lim+=30;redo()}};
+  bindMore();
   const at=document.querySelector('.datt');if(at)at.onclick=async e=>{
     if(e.target.closest('#att-all')){S.attAll=!S.attAll;const d=document.querySelector('.datt');if(d)d.outerHTML=attHtml();bindFlt();return}
     const b=e.target.closest('button[data-go]');if(!b)return;
@@ -535,7 +537,7 @@ function fltHtml(){
   const f=S.flt;
   if(S.trash)return `<div class="dfl" id="d-fl">
    <label class="dflq"><span class="sr">Фильтр по названию или номеру</span><input id="f-q" type="search" placeholder="Фильтр по названию или номеру" value="${esc(f.q)}" autocomplete="off"></label>
-   ${fltOn()?'<button type="button" class="lnk" id="f-clear">Сбросить</button>':''}</div>`;
+   <button type="button" class="lnk" id="f-clear" ${fltOn()?'':'hidden'}>Сбросить</button></div>`;
   const years=[...new Set(S.docs.map(d=>String(d.doc_date||'').slice(0,4)).filter(Boolean))].sort().reverse(),isC=S.obj==='contract';
   const nf=[f.status,f.signed,f.year,f.free,f.per,f.rest].filter(Boolean).length;
   return `<div class="dfl${S.flOpen?' open':''}" id="d-fl">
@@ -548,7 +550,7 @@ function fltHtml(){
    ${years.length>1?`<label><span class="sr">Год</span><select id="f-year"><option value="">Все годы</option>${years.map(y=>`<option ${f.year===y?'selected':''}>${y}</option>`).join('')}</select></label>`:''}
    <label><span class="sr">Период</span><select id="f-per"><option value="">За всё время</option><option value="30" ${f.per==='30'?'selected':''}>Изменены за 30 дней</option><option value="7" ${f.per==='7'?'selected':''}>Изменены за 7 дней</option></select></label>
    ${isC?'':`<label class="chk"><input id="f-free" type="checkbox" ${f.free?'checked':''}> Без договора</label>`}
-   ${fltOn()?'<button type="button" class="lnk" id="f-clear">Сбросить</button>':''}</div></div>`;
+   <button type="button" class="lnk" id="f-clear" ${fltOn()?'':'hidden'}>Сбросить</button></div></div>`;
 }
 /* «Что требует внимания»: одна строка на договор, задачи — понятными метками; отдельно — документы без договора */
 const plural=(n,a,b,c)=>{const m=n%100,d=n%10;return m>10&&m<20?c:d===1?a:d>=2&&d<=4?b:c};
@@ -718,7 +720,7 @@ function versHtml(d){
   return `<div class="dpanel"><h4>Версии файла</h4><ul class="dvers">${d.versions.map(v=>{const ix=IDX[v.index_status]||IDX.pending,cur=v.id===d.current;return `
    <li data-v="${esc(v.id)}"><div class="dhl">${fico(v.file_name,24)}<div><b>Версия ${v.version_no}</b>${cur?' <span class="st st-g">текущая</span>':''} <span class="sub">${esc(v.file_name)} · ${size(v.size_bytes)} · ${fd(v.created_at)} · ${ix[0]}</span>${v.comment?`<span class="sub">${esc(v.comment)}</span>`:''}</div></div>
     <div class="row-act"><button class="btn o sm" type="button" data-act="view" data-v="${esc(v.id)}">Открыть</button><button class="btn o sm" type="button" data-act="dl" data-v="${esc(v.id)}" data-n="${esc(v.file_name)}">Скачать</button>${cur?'':`<button class="btn o sm" type="button" data-act="cur" data-v="${esc(v.id)}">Сделать текущей</button>`}</div></li>`}).join('')}</ul>
-   <form class="form cols" data-form="ver" novalidate><div class="full drop vdrop"><input type="file" name="file" accept=".docx,.doc,.xlsx,.xls,.pdf" aria-label="Новая версия (файл)"><span class="dropt"><b>Выберите файл</b> или перетащите его сюда</span><span class="drops">Новая версия: Word, Excel или PDF, до '+MAXMB+' МБ</span></div><label>Что изменилось <small>(необязательно)</small><input name="comment" maxlength="300"></label>
+   <form class="form cols" data-form="ver" novalidate><div class="full drop vdrop"><input type="file" name="file" accept=".docx,.doc,.xlsx,.xls,.pdf" aria-label="Новая версия (файл)"><span class="dropt"><b>Выберите файл</b> или перетащите его сюда</span><span class="drops">Новая версия: Word, Excel или PDF, до ${MAXMB} МБ</span></div><label>Что изменилось <small>(необязательно)</small><input name="comment" maxlength="300"></label>
    <div class="full act"><button class="btn p sm" type="submit">Загрузить версию</button><button class="btn o sm" type="button" data-act="vcancel">Отмена</button><span class="err" role="alert"></span></div></form></div>`;
 }
 function bindList(){
@@ -760,7 +762,7 @@ function bindList(){
       if(a==='cancel'){S.edit=null;return refreshItem(li,d)}
       if(a==='vcancel'){S.open.delete(id);return refreshItem(li,d)}
       if(a==='cur'){await api.setCurrent(b.dataset.v);return redraw()}
-      if(a==='del'){if(!confirm('Удалить «'+d.title+'»? Документ уйдёт в корзину, руководство сможет его восстановить.'))return;await api.remove(id);return redraw()}
+      if(a==='del'){const n=(S.kids[id]||[]).length;if(!confirm('Удалить «'+d.title+'»? Документ уйдёт в корзину, руководство сможет его восстановить.'+(n?' Связанные документы ('+n+') отвяжутся от договора: после восстановления их придётся привязать заново.':'')))return;await api.remove(id);return redraw()}
       if(a==='restore'){const sel=li.querySelector('.u-rparent'),np=sel?sel.value||null:undefined;if(np!==undefined&&np!==d.parent_id)await api.update(id,{parent_id:np});await api.restore(id);await redraw();note($('d-msg'),'Документ «'+d.title+'» восстановлен.',true);return}
     }catch(x){b.disabled=false;fail(x)}
   };
