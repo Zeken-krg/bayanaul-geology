@@ -10,10 +10,9 @@ function device(){const u=navigator.userAgent||'';
 const CFG=window.BG_CONFIG||{};
 const LIVE=!!(CFG.supabaseUrl&&CFG.supabaseKey);
 const {$,esc,note}=window.BGU;
-const ST={new:'Новая',work:'В работе',done:'Выполнена',cancel:'Отменена'};
-const SVC=['Инженерно-геологические изыскания','Бурение скважины на воду','Гидрогеологические исследования','Топографическая съёмка','Разведка ТПИ','Комплексные изыскания','Другое'];
 const ru=m=>{m=String(m||'');
   if(/Invalid login/i.test(m))return 'Неверный email или пароль.';
+  if(/user is banned/i.test(m))return 'Аккаунт заблокирован. Обратитесь к руководству.';
   if(/already registered|already been registered/i.test(m))return 'Этот email уже зарегистрирован — войдите.';
   if(/Password should be/i.test(m))return 'Пароль слишком простой: минимум 6 символов.';
   if(/session missing|session_not_found|JWT expired|invalid.*(token|jwt)/i.test(m))return 'Сессия не найдена: ссылка из письма уже использована или устарела. Нажмите «Забыли пароль?» на странице входа, чтобы получить новую ссылку, или войдите по паролю.';
@@ -58,7 +57,7 @@ const live={
   async role(u){const c=await loadSb();const {data}=await c.from('profiles').select('role,active').eq('id',u.id).maybeSingle();return data&&data.active?data.role:null},
   async profile(u){const c=await loadSb();const {data}=await c.from('profiles').select('full_name,phone').eq('id',u.id).maybeSingle();return data||{full_name:'',phone:''}},
   async saveProfile(u,p){const c=await loadSb();const {error}=await c.from('profiles').update({full_name:p.full_name,phone:p.phone}).eq('id',u.id);if(error)throw error},
-  async list(u){const c=await loadSb();const {data,error}=await c.from('requests').select('id,service,message,status,created_at').eq('user_id',u.id).order('created_at',{ascending:false});if(error)throw error;return data||[]},
+  async newCount(){const c=await loadSb();const {data,error}=await c.rpc('new_requests_count');if(error)throw error;return data||0},
   async add(u,r){const c=await loadSb();const {error}=await c.from('requests').insert({user_id:u?u.id:null,name:r.name,phone:r.phone,service:r.service,message:r.message});if(error)throw error}
 };
 const K='bg_demo_';
@@ -75,7 +74,7 @@ const demo={
   async role(){return 'admin'},
   async profile(){return rd('profile',{full_name:'',phone:''})},
   async saveProfile(u,p){wr('profile',p)},
-  async list(){return rd('reqs',[])},
+  async newCount(){return rd('reqs',[]).filter(r=>r.status==='new').length},
   async add(u,r){if(!u)return;const a=rd('reqs',[]);a.unshift({id:Date.now(),service:r.service,message:r.message,status:'new',created_at:new Date().toISOString()});wr('reqs',a)}
 };
 const api=LIVE?live:demo;
@@ -84,7 +83,6 @@ window.BGSb={LIVE,load:loadSb};
 /* ---------- Интерфейс ---------- */
 const root=$('cab');if(!root)return;
 let user=null,LINK=LIVE&&/access_token=/.test(location.hash)&&/type=(invite|recovery)/.test(location.hash);
-const fmt=d=>{try{return new Date(d).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'})}catch(e){return ''}};
 
 function shellAuth(){navName('');window.bgSyncAuth&&window.bgSyncAuth();
   root.innerHTML=`
@@ -240,12 +238,12 @@ async function showCab(){
     clearInterval(WATCH);WATCH=setInterval(async()=>{if(user&&!(await api.sessionOk()))kicked()},20000);
     window.onfocus=async()=>{if(user&&!(await api.sessionOk()))kicked()};
   }
-  const tabs=[staff&&['docs','Документы'],role==='admin'&&['staff','Сотрудники']].filter(Boolean);
+  const tabs=[staff&&['docs','Документы'],role==='admin'&&['reqs','Заявки'],role==='admin'&&['staff','Сотрудники']].filter(Boolean);
   if(!tabs.some(t=>t[0]===WK))WK=tabs[0]?tabs[0][0]:'';
   CURPROF=prof;const name=prof.full_name||user.email;navName(name,user.email);
   root.innerHTML=`
   <div class="wk">
-    <div class="wkhead"><div class="tabs wktabs" role="tablist"${tabs.length<2?' hidden':''}>${tabs.map(t=>`<button type="button" role="tab" data-wk="${t[0]}">${t[1]}</button>`).join('')}</div><button type="button" class="btn o sm" id="c-dark" aria-pressed="false"></button></div>
+    <div class="wkhead"><div class="tabs wktabs" role="tablist"${tabs.length<2?' hidden':''}>${tabs.map(t=>`<button type="button" role="tab" data-wk="${t[0]}">${t[1]}${t[0]==='reqs'?'<span class="acnt" hidden></span>':''}</button>`).join('')}</div><button type="button" class="btn o sm" id="c-dark" aria-pressed="false"></button></div>
     <div id="wk-body"></div>
     ${LIVE?'':'<p class="demo">Демо-режим: кабинет пока не подключён к серверу, данные хранятся только в этом браузере.</p>'}
   </div>`;
@@ -256,45 +254,18 @@ async function showCab(){
   goTab=k=>{if(tabs.some(t=>t[0]===k))sel(k)};
   sel(WK);
   if(!prof.full_name)openName(false);
+  if(role==='admin')api.newCount().then(n=>{const b=root.querySelector('.wktabs [data-wk=reqs] .acnt');if(b&&n){b.textContent=n;b.hidden=false}}).catch(()=>{});
 }
 /* модули docs.js и admin.js грузятся после кабинета: ждём, пока появятся */
 /* код вкладок «Документы» и «Сотрудники» (около 120 КБ) нужен только вошедшим: на публичных страницах не качаем, подгружаем при открытии вкладки */
-const MODSRC={BGDocs:['js/docs.js?v=98db6354','js/autofill.js?v=378e7e18'],BGAdmin:['js/admin.js?v=60b767bf']};
+const MODSRC={BGReqs:['js/requests.js?v=9d1a470b'],BGDocs:['js/docs.js?v=45db4fd0','js/autofill.js?v=378e7e18'],BGAdmin:['js/admin.js?v=b68a706a']};
 const mod=async n=>{if(!window[n])(MODSRC[n]||[]).forEach(src=>{if(document.querySelector('script[src="'+src+'"]'))return;const e=document.createElement('script');e.src=src;document.head.appendChild(e)});for(let i=0;i<400&&!window[n];i++)await new Promise(r=>setTimeout(r,25));return window[n]};
 async function paintTab(k,prof){
   const body=$('wk-body');
   if(k==='docs'){body.innerHTML='<div class="dcs"></div>';const el=body.firstChild,m=await mod('BGDocs');if(m&&WK==='docs')return m.mount(el);if(!m)el.innerHTML='<p class="err">Не удалось загрузить раздел.</p>';return}
   if(k==='staff'){body.innerHTML='<div></div>';const el=body.firstChild,m=await mod('BGAdmin');if(m&&WK==='staff')return m.mount(el);if(!m)el.innerHTML='<p class="err">Не удалось загрузить раздел.</p>';return}
-  if(k==='me'||!k){body.innerHTML='<p class="demo">Доступ к разделам кабинета выдаёт администратор.</p>';return}
-  body.innerHTML='<p class="demo">Загрузка…</p>';
-  let list=[],fail='';try{list=await api.list(user)}catch(x){fail=ru(x.message)}
-  if(WK!=='reqs')return;
-  body.innerHTML=`
-  <div class="cabmain">
-    <div class="fcard">
-      <h3>Новая заявка</h3>
-      <form class="form" id="newform" novalidate>
-        <label class="full">Услуга<select id="n-svc">${SVC.map(s=>`<option>${esc(s)}</option>`).join('')}</select></label>
-        <label class="full">Объект и задача<textarea id="n-msg" rows="3" placeholder="Например: участок 10 соток, нужна скважина и геология под дом"></textarea></label>
-        <div class="full act"><button class="btn p" type="submit">Отправить заявку</button><span class="err" id="n-err" role="alert"></span></div>
-      </form>
-    </div>
-    <div class="fcard">
-      <h3>Мои заявки</h3>
-      <div id="reqlist">${fail?`<p class="err">${esc(fail)}</p>`:renderList(list)}</div>
-    </div>
-  </div>`;
-  $('newform').onsubmit=async e=>{e.preventDefault();const er=$('n-err'),msg=$('n-msg').value.trim();
-    const p=await api.profile(user).catch(()=>prof)||prof,pn=p.full_name||user.email,pp=p.phone;
-    if(!pp||pp.replace(/\D/g,'').length<10){note(er,'Сначала укажите телефон во вкладке «Профиль».');return}
-    if(!msg){note(er,'Опишите объект и задачу.');return}
-    const btn=e.target.querySelector('button[type=submit]');btn.disabled=true;
-    try{await api.add(user,{name:pn,phone:pp,service:$('n-svc').value,message:msg});$('n-msg').value='';note(er,'Заявка отправлена. Мы свяжемся с вами.',true);
-      $('reqlist').innerHTML=renderList(await api.list(user))}catch(x){note(er,ru(x.message))}btn.disabled=false};
-}
-function renderList(a){
-  if(!a.length)return '<p class="empty">Заявок пока нет. Отправьте первую — она появится здесь, и вы увидите статус.</p>';
-  return '<ul class="reqs">'+a.map(r=>`<li><div class="rh"><b>${esc(r.service||'Заявка')}</b><span class="st st-${esc(r.status)}">${esc(ST[r.status]||r.status)}</span></div><p>${esc(r.message||'')}</p><small>${fmt(r.created_at)}</small></li>`).join('')+'</ul>';
+  if(k==='reqs'){body.innerHTML='<div></div>';const el=body.firstChild,m=await mod('BGReqs');if(m&&WK==='reqs')return m.mount(el);if(!m)el.innerHTML='<p class="err">Не удалось загрузить раздел.</p>';return}
+  body.innerHTML='<p class="demo">Доступ к разделам кабинета выдаёт администратор.</p>';
 }
 
 /* есть ли в браузере сохранённая сессия Supabase: без неё на главной не грузим библиотеку (218 КБ) только ради имени в шапке */

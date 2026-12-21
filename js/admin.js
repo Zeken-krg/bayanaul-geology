@@ -197,7 +197,7 @@ const EV={'auth.login':['Вход в кабинет','in'],'auth.logout':['Вы�
   'doc.restore_version':['Вернул старую версию','edit'],'doc.edit':['Изменил данные документа','edit'],'doc.delete':['Удалил документ в корзину','del'],'doc.undelete':['Восстановил из корзины','edit'],
   'doc.purge':['Удалил документы окончательно','del'],'doc.denied':['Действие отклонено','del'],'doc.integrity_mismatch':['Файл не прошёл проверку','del'],
   'user.create':['Руководство создало аккаунт','key'],'user.role':['Руководство сменило роль','key'],'user.block':['Руководство заблокировало аккаунт','del'],'user.unblock':['Руководство разблокировало аккаунт','key'],
-  'user.mfa_reset':['Руководство сбросило 2FA','key'],'user.temp_password':['Руководство выдало временный пароль','key'],'user.reset_password':['Руководство отправило письмо для сброса пароля','key']};
+  'user.mfa_reset':['Руководство сбросило 2FA','key'],'user.temp_password':['Руководство выдало временный пароль','key'],'user.reset_password':['Руководство отправило письмо для сброса пароля','key'],'request.update':['Обработал заявку','edit']};
 const EICO={in:'<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/>',out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/>',
   up:'<path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M5 20h14"/>',dl:'<path d="M12 4v12"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/>',
   eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
@@ -317,7 +317,7 @@ async function store(){
 }
 
 /* ---------- Журнал действий ---------- */
-const ACT={'doc.view':'Открыл документ','doc.download':'Скачал документ','doc.upload':'Загрузил документ','doc.new_version':'Загрузил новую версию','doc.restore_version':'Вернул старую версию','doc.delete':'Удалил в корзину','doc.undelete':'Восстановил из корзины','doc.purge':'Удалил окончательно','doc.index':'Файл прочитан для поиска','doc.integrity_mismatch':'Контрольная сумма не совпала','auth.login':'Вход','auth.logout':'Выход','auth.mfa_enroll':'Привязал 2FA','doc.edit':'Изменил данные документа','doc.denied':'Действие отклонено','user.create':'Создал аккаунт','user.role':'Сменил роль','user.block':'Заблокировал аккаунт','user.unblock':'Разблокировал аккаунт','user.mfa_reset':'Сбросил 2FA','user.temp_password':'Выдал временный пароль','user.reset_password':'Отправил письмо сброса'};
+const ACT={'doc.view':'Открыл документ','doc.download':'Скачал документ','doc.upload':'Загрузил документ','doc.new_version':'Загрузил новую версию','doc.restore_version':'Вернул старую версию','doc.delete':'Удалил в корзину','doc.undelete':'Восстановил из корзины','doc.purge':'Удалил окончательно','doc.index':'Файл прочитан для поиска','doc.integrity_mismatch':'Контрольная сумма не совпала','auth.login':'Вход','auth.logout':'Выход','auth.mfa_enroll':'Привязал 2FA','doc.edit':'Изменил данные документа','doc.denied':'Действие отклонено','user.create':'Создал аккаунт','user.role':'Сменил роль','user.block':'Заблокировал аккаунт','user.unblock':'Разблокировал аккаунт','user.mfa_reset':'Сбросил 2FA','user.temp_password':'Выдал временный пароль','user.reset_password':'Отправил письмо сброса','request.update':'Обработал заявку'};
 const GROUPS=[['','Все события'],['doc.','Документы'],['auth.','Входы'],['user.','Аккаунты']];
 let logState={rows:[],filter:'',done:false};
 async function auditLog(reset=true){
