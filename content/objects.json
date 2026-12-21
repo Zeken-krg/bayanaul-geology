@@ -87,6 +87,11 @@
    "date": "",
    "media": [
     {
+     "type": "video",
+     "src": "media/objects/abay-1.mp4",
+     "poster": "media/objects/abay-1-poster.jpg"
+    },
+    {
      "type": "image",
      "src": "media/objects/abay-1.jpg"
     },

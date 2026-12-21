@@ -1602,7 +1602,7 @@ html[data-page=cabinet] .hcta{display:none}
 .wk-reel.none{display:none!important}
 #wkReel h2{text-align:center;font-size:clamp(34px,5vw,56px);letter-spacing:-.03em;margin:0 0 10px;color:#fff}
 #wkReel p{text-align:center;color:#a1a1a6;font-size:17px;margin:0 0 32px}
-.wk-strip{display:flex;gap:14px;overflow-x:auto;padding:0 max(4vw,16px) 8px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.wk-strip{display:flex;justify-content:safe center;gap:14px;overflow-x:auto;padding:0 max(4vw,16px) 8px;scroll-snap-type:x mandatory;scrollbar-width:none}
 .wk-strip::-webkit-scrollbar{display:none}
 .wk-strip:after{content:"";flex:0 0 1px}
 @media(min-width:1300px){.wk-strip{padding-left:calc(50% - 600px);padding-right:calc(50% - 600px)}}
