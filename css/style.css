@@ -1475,6 +1475,18 @@ html:not([data-page=cabinet]) .bar .btn.o:hover{background:rgba(0,0,0,.05)}
 .step{background:var(--ap-grey);border:0;border-radius:24px;padding:32px 28px}
 .step .n{background:var(--ap-ink);border:0;color:#fff;font-weight:700;font-size:19px;width:44px;height:44px}
 .step h3{margin-top:22px}
+.step{overflow:hidden;isolation:isolate;-webkit-tap-highlight-color:transparent}
+.step>*{position:relative;z-index:1}
+/* «Прожектор»: свечение и рамка идут за курсором (--x/--y ставит js/app.js), на телефоне — по нажатию (.tap) */
+.step::before,.step::after{content:"";position:absolute;inset:0;z-index:0;border-radius:inherit;opacity:0;transition:opacity .3s var(--eo);pointer-events:none}
+.step::before{background:radial-gradient(260px circle at var(--x,50%) var(--y,50%),rgb(200 22 29/.13),transparent 70%)}
+.step::after{padding:1.5px;background:radial-gradient(200px circle at var(--x,50%) var(--y,50%),rgb(200 22 29/.7),transparent 70%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.step .n{transition:background .3s var(--eo),transform .3s var(--eo)}
+@media(hover:hover) and (pointer:fine){.steps:hover .step::after{opacity:.55}.step:hover::before,.step:hover::after{opacity:1}.step:hover .n{background:var(--ap-red);transform:scale(1.08)}}
+.step.tap::before,.step.tap::after{opacity:1}.step.tap .n{background:var(--ap-red);transform:scale(1.08)}
+.steps.rv .step{opacity:0;transition:opacity .6s var(--eo);transition-delay:calc(var(--i,0)*90ms)}
+.steps.rv.in .step{opacity:1}
+@media(prefers-reduced-motion:reduce){.step,.step::before,.step::after,.step .n{transition:none!important}.steps.rv .step{opacity:1}}
 .wl div{background:#fff;border:0;border-radius:16px;padding:16px 18px}
 /* лицензия */
 #license .wrap{text-align:center}
