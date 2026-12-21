@@ -12,6 +12,9 @@ async function open(page, hash = '', { net = false } = {}) {
   return problems;
 }
 
+// На сайте пока один объект — кластеры, объект без медиа и листание проверяем на тестовом наборе из 10 точек
+const manyObjects = (page) => page.route('**/content/objects.json', (r) => r.fulfill({ path: new URL('./fixtures/objects-many.json', import.meta.url).pathname, contentType: 'application/json' }));
+
 test('главная: нет ошибок JS и нарушений CSP, нет горизонтальной прокрутки', async ({ page }) => {
   const problems = await open(page);
   await page.waitForTimeout(500);
@@ -123,6 +126,7 @@ test('карта 2ГИС: если плитки недоступны, стран
 
 test('карта: точки и кластеры видны, не наложены, под центром точки — сама точка; клик по кластеру приближает', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('bg_cookies_ok', '1'));
+  await manyObjects(page);
   await open(page, 'works');
   await page.waitForSelector('#wkMk .mk', { state: 'attached' });
   await page.locator('#wk').scrollIntoViewIfNeeded();
@@ -141,6 +145,7 @@ test('карта: точки и кластеры видны, не наложен
 });
 
 test('объекты: каждая карточка нажимается без ошибок; у объекта без медиа нет кнопки «Смотреть» и прокрутка не блокируется', async ({ page }) => {
+  await manyObjects(page);
   await page.addInitScript(() => localStorage.setItem('bg_cookies_ok', '1'));
   const problems = await open(page, 'works');
   await page.waitForSelector('#wkList .wk-card', { state: 'attached' });
@@ -166,6 +171,7 @@ test('карта: у точек нет видео-заглушек (example.mp4)
 });
 
 test('объекты: на телефоне «Карта / Список», просмотр на весь экран, свайп вверх — следующий объект', async ({ page }) => {
+  await manyObjects(page);
   await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
   await page.addInitScript(() => localStorage.setItem('bg_cookies_ok', '1'));
   await page.goto('/#works');
