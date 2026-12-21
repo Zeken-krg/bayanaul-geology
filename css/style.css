@@ -1723,7 +1723,9 @@ html:not([data-page=cabinet]) ::selection{background:var(--ap-red);color:#fff}
 /* подвал: те же изолинии, едва заметно */
 footer{position:relative}
 footer::before{content:"";position:absolute;inset:0;background:var(--ap-ink);opacity:.22;-webkit-mask:url(../media/topo.svg) center top/cover no-repeat;mask:url(../media/topo.svg) center top/cover no-repeat;pointer-events:none}
-footer>.wrap{position:relative}
+/* красные «утолщённые» изолинии поверх серых, как индексные горизонтали на карте */
+footer::after{content:"";position:absolute;inset:0;background:var(--ap-red);opacity:.16;-webkit-mask:url(../media/topo-red.svg) center top/cover no-repeat;mask:url(../media/topo-red.svg) center top/cover no-repeat;pointer-events:none}
+footer>.wrap{position:relative;z-index:1}
 /* шапка: тень при прокрутке и тонкая красная полоса «сколько прочитано» */
 html:not([data-page=cabinet]) header{transition:box-shadow .3s var(--eo)}
 html:not([data-page=cabinet]) header.sc{box-shadow:0 6px 24px rgba(0,0,0,.06)}
