@@ -93,13 +93,7 @@
    "x": 682.5,
    "y": 179.4,
    "parent": "k0",
-   "media": [
-    {
-     "type": "video",
-     "src": "media/objects/temirtau.mp4",
-     "poster": "media/objects/temirtau-poster.jpg"
-    }
-   ]
+   "media": []
   },
   {
    "id": "k2",
@@ -160,18 +154,7 @@
    "x": 589.5,
    "y": 233.1,
    "parent": "k0",
-   "media": [
-    {
-     "type": "video",
-     "src": "media/objects/shakhtinsk.mp4",
-     "poster": "media/objects/shakhtinsk-poster.jpg"
-    },
-    {
-     "type": "video",
-     "src": "media/objects/shakhtinsk-2.mp4",
-     "poster": "media/objects/shakhtinsk-2-poster.jpg"
-    }
-   ]
+   "media": []
   },
   {
    "id": "k4",
@@ -182,13 +165,7 @@
    "x": 607.7,
    "y": 276.9,
    "parent": "k0",
-   "media": [
-    {
-     "type": "video",
-     "src": "media/objects/saran.mp4",
-     "poster": "media/objects/saran-poster.jpg"
-    }
-   ]
+   "media": []
   },
   {
    "id": "k5",
@@ -200,11 +177,6 @@
    "y": 294.5,
    "parent": "k0",
    "media": [
-    {
-     "type": "video",
-     "src": "media/objects/abay.mp4",
-     "poster": "media/objects/abay-poster.jpg"
-    },
     {
      "type": "image",
      "src": "media/objects/abay-1.jpg"
