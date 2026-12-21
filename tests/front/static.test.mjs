@@ -141,12 +141,21 @@ test('js/content.js (для открытия через file://) совпада�
   for (const k of Object.keys(want)) assert.deepEqual(built[k], want[k], `${k} изменён, а content.js нет: запустите python build-content.py`);
 });
 
-test('objects.json/kzmap.json: у каждой области с объектами есть путь на карте', () => {
-  const map = content['kzmap.json'], obj = content['objects.json'];
-  const ids = new Set(map.regions.map((r) => r.id));
-  const orphan = Object.keys(obj.regions || {}).filter((id) => !ids.has(id));
-  assert.deepEqual(orphan, [], 'области из objects.json нет в kzmap.json');
-  for (const [id, r] of Object.entries(obj.regions || {})) for (const w of r.works || []) assert.ok(w.t, `объект без названия в ${id}`);
+test('objects.json: у каждого объекта есть название и координаты внутри Казахстана, медиа-файлы существуют', () => {
+  const obj = content['objects.json'];
+  assert.ok(Array.isArray(obj.points) && obj.points.length, 'нет объектов');
+  for (const p of obj.points) {
+    assert.ok(p.name, 'объект без названия');
+    const m = String(p.coords || '').match(/-?\d+(?:[.,]\d+)?/g);
+    assert.ok(m && m.length >= 2, `${p.name}: нет координат «широта, долгота»`);
+    const [la, lo] = m.map((x) => +x.replace(',', '.'));
+    assert.ok(la > 40 && la < 56 && lo > 46 && lo < 88, `${p.name}: координаты ${p.coords} вне Казахстана (сначала широта, потом долгота)`);
+    for (const x of p.media || []) {
+      assert.ok(['video', 'image'].includes(x.type), `${p.name}: тип медиа ${x.type}`);
+      assert.ok(existsSync(new URL('../../' + x.src, import.meta.url)), `${p.name}: нет файла ${x.src}`);
+      if (x.poster) assert.ok(existsSync(new URL('../../' + x.poster, import.meta.url)), `${p.name}: нет обложки ${x.poster}`);
+    }
+  }
 });
 
 test('иконки PWA/favicon существуют и не пустые', () => {

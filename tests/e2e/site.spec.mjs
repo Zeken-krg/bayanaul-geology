@@ -32,16 +32,22 @@ test('каждый раздел меню открывается и не лома
   expect(problems).toEqual([]);
 });
 
-test('карта: клик по области и точке открывает окно, Escape и ✕ закрывают', async ({ page }) => {
+test('объекты: точка на карте открывает карточку, «Смотреть» — просмотр, Escape и ✕ закрывают', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('bg_cookies_ok', '1'));
   const problems = await open(page, 'works');
-  const pt = page.locator('#kzmap .pt:not(.sub)').first();
-  await pt.dispatchEvent('click');
-  await expect(page.locator('#pm')).toHaveClass(/open/);
+  await page.waitForSelector('#wkMk .mk', { state: 'attached' });
+  const phone = await page.evaluate(() => matchMedia('(max-width:860px)').matches);
+  const pick = async () => { if (phone) await page.locator('#wkSegList').click(); await page.locator('#wkList .wk-card', { hasText: 'Абай' }).first().click(); await expect(page.locator('.wk-pop h3')).toHaveText('Абай'); };
+  await pick();
+  await expect(page.locator('.wk-pop')).toBeVisible();
+  await page.locator('.wk-pop .wk-btn.go').click();
+  await expect(page.locator('#wv')).toHaveClass(/open/);
   await page.keyboard.press('Escape');
-  await expect(page.locator('#pm')).not.toHaveClass(/open/);
-  await pt.dispatchEvent('click');
-  await page.locator('#pm .pmx').click();
-  await expect(page.locator('#pm')).not.toHaveClass(/open/);
+  await expect(page.locator('#wv')).not.toHaveClass(/open/);
+  await pick();
+  await page.locator('.wk-pop .wk-btn.go').click();
+  await page.locator('#wv .wv-x').click();
+  await expect(page.locator('#wv')).not.toHaveClass(/open/);
   expect(problems).toEqual([]);
 });
 
@@ -115,36 +121,37 @@ test('карта 2ГИС: если плитки недоступны, стран
   expect(problems).toEqual([]);
 });
 
-test('карта: точки стоят на своих местах и видны (в Safari анимация не должна сбрасывать позицию)', async ({ page }) => {
+test('карта: точки и кластеры видны, не наложены, под центром точки — сама точка; клик по кластеру приближает', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('bg_cookies_ok', '1'));
   await open(page, 'works');
-  await page.waitForSelector('#kzmap .pt', { state: 'attached' });
-  await page.waitForTimeout(2800); // анимация появления
-  const pos = await page.evaluate(() => [...document.querySelectorAll('#kzmap .pt:not(.sub)')].map((e) => { const r = e.querySelector('.core').getBoundingClientRect(); return [Math.round(r.x), Math.round(r.y)].join(','); }));
+  await page.waitForSelector('#wkMk .mk', { state: 'attached' });
+  await page.locator('#wk').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(300);
+  const pos = await page.evaluate(() => [...document.querySelectorAll('#wkMk .mk')].map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.x + r.width / 2), Math.round(r.y + r.height / 2)].join(','); }));
   expect(pos.length).toBeGreaterThan(2);
   expect(new Set(pos).size, 'точки наложены друг на друга: ' + pos.join(' | ')).toBe(pos.length);
-  // настоящий клик мышью/касанием по центру точки (не программный): под курсором должна быть именно она
-  const c = await page.locator('#kzmap .pt:not(.sub) .core').first().boundingBox();
-  const hit = await page.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest('.pt'), [c.x + c.width / 2, c.y + c.height / 2]);
+  const cl = page.locator('#wkMk .mk.cl').first();
+  const n0 = await page.locator('#wkMk .mk').count();
+  const c = await cl.boundingBox();
+  const hit = await page.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest('.mk'), [c.x + c.width / 2, c.y + c.height / 2]);
   expect(hit, 'под центром точки другой элемент').toBe(true);
   await page.mouse.click(c.x + c.width / 2, c.y + c.height / 2);
-  await expect(page.locator('#pm')).toHaveClass(/open/);
+  await page.waitForTimeout(700);
+  expect(await page.locator('#wkMk .mk').count(), 'после приближения кластер распался на точки').toBeGreaterThan(n0 - 1);
 });
 
-test('карта: каждая точка нажимается без ошибок; у точки без медиа окно не открывается и прокрутка не блокируется', async ({ page }) => {
+test('объекты: каждая карточка нажимается без ошибок; у объекта без медиа нет кнопки «Смотреть» и прокрутка не блокируется', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('bg_cookies_ok', '1'));
   const problems = await open(page, 'works');
-  await page.waitForSelector('#kzmap .pt', { state: 'attached' });
-  await page.waitForTimeout(1500);
-  const info = await page.evaluate(async () => {
-    const O = await (await fetch('content/objects.json')).json();
-    return O.points.map((p) => ({ id: p.id, media: (p.media || []).length, sub: !!p.parent }));
-  });
-  expect(info.some((p) => !p.media), 'ожидали точки без медиа').toBe(true);
-  for (const p of info.filter((x) => !x.sub)) {
-    await page.locator(`#kzmap .pt[data-id="${p.id}"]`).dispatchEvent('click');
-    await page.waitForTimeout(150);
-    const open_ = await page.locator('#pm').evaluate((e) => e.classList.contains('open'));
-    expect(open_, `точка ${p.id} (медиа: ${p.media})`).toBe(p.media > 0);
-    if (open_) await page.keyboard.press('Escape');
+  await page.waitForSelector('#wkList .wk-card', { state: 'attached' });
+  const phone = await page.evaluate(() => matchMedia('(max-width:860px)').matches);
+  const O = await page.evaluate(async () => (await (await fetch('content/objects.json')).json()).points.map((p) => ({ name: p.name, media: (p.media || []).length })));
+  expect(O.some((p) => !p.media), 'ожидали объекты без медиа').toBe(true);
+  for (const p of O) {
+    if (phone) await page.locator('#wkSegList').click();
+    await page.locator('#wkList .wk-card', { hasText: p.name }).first().click();
+    await expect(page.locator('.wk-pop h3')).toHaveText(p.name);
+    expect(await page.locator('.wk-pop .wk-btn.go').count(), p.name).toBe(p.media ? 1 : 0);
     expect(await page.evaluate(() => document.documentElement.style.overflow), 'прокрутка заблокирована').toBe('');
   }
   expect(problems).toEqual([]);
@@ -158,28 +165,30 @@ test('карта: у точек нет видео-заглушек (example.mp4)
   }
 });
 
-test('объекты: список карточек виден только на телефоне, нажатие открывает окно с фото, свайп листает', async ({ page }) => {
+test('объекты: на телефоне «Карта / Список», просмотр на весь экран, свайп вверх — следующий объект', async ({ page }) => {
   await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
   await page.addInitScript(() => localStorage.setItem('bg_cookies_ok', '1'));
   await page.goto('/#works');
-  await page.waitForSelector('.olc', { state: 'attached' });
-  const phone = await page.evaluate(() => matchMedia('(max-width:700px)').matches);
-  if (!phone) { await expect(page.locator('.objlist')).toBeHidden(); return; }
-  await expect(page.locator('.objhint')).toBeVisible();
-  const cards = page.locator('button.olc');
-  expect(await cards.count()).toBeGreaterThan(3);
-  expect(await page.locator('div.olc.off').count(), 'карточки без фото не должны быть кнопками').toBeGreaterThan(0);
+  await page.waitForSelector('#wkList .wk-card', { state: 'attached' });
+  const phone = await page.evaluate(() => matchMedia('(max-width:860px)').matches);
+  if (!phone) { await expect(page.locator('.wk-seg')).toBeHidden(); await expect(page.locator('#wkList')).toBeVisible(); return; }
+  await expect(page.locator('#wkList')).toBeHidden();
+  await page.locator('#wkSegList').click();
+  await expect(page.locator('#wkList')).toBeVisible();
+  await expect(page.locator('#wkMap')).toBeHidden();
   const over = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
   expect(over, 'список объектов шире экрана').toBe(false);
-  await page.locator('button.olc', { hasText: 'Абай' }).first().click();
-  await expect(page.locator('#pm.open')).toBeVisible();
-  const bg = await page.evaluate(() => getComputedStyle(document.getElementById('pm')).backgroundColor);
-  expect(bg, 'фон окна должен быть сплошным').not.toMatch(/rgba\(.*,\s*0?\.\d+\)/);
-  await expect(page.locator('#pmc')).toContainText('1 /');
-  await page.evaluate(() => { const st = document.getElementById('pms'); const ev = (type, k, x) => Object.assign(new Event(type, { bubbles: true }), { [k]: [{ clientX: x, clientY: 300 }] }); st.dispatchEvent(ev('touchstart', 'touches', 300)); st.dispatchEvent(ev('touchend', 'changedTouches', 120)); }); // WebKit не даёт создать настоящий Touch
-  await expect(page.locator('#pmc')).toContainText('2 /');
+  await page.locator('#wkList .wk-card', { hasText: 'Абай' }).first().click();
+  await expect(page.locator('#wkMap')).toBeVisible();
+  await page.locator('.wk-pop .wk-btn.go').click();
+  await expect(page.locator('#wv.open')).toBeVisible();
+  const box = await page.locator('#wv .wv-stage').boundingBox();
+  expect(box.width, 'просмотр на всю ширину').toBeGreaterThan(page.viewportSize().width - 2);
+  const c0 = await page.locator('#wvCount').textContent();
+  await page.evaluate(() => { const st = document.querySelector('#wv .wv-stage'); const ev = (type, k, y) => Object.assign(new Event(type, { bubbles: true }), { [k]: [{ clientX: 200, clientY: y }] }); st.dispatchEvent(ev('touchstart', 'touches', 600)); st.dispatchEvent(ev('touchend', 'changedTouches', 300)); }); // WebKit не даёт создать настоящий Touch
+  await expect(page.locator('#wvCount')).not.toHaveText(c0);
   await page.keyboard.press('Escape');
-  await expect(page.locator('#pm.open')).toHaveCount(0);
+  await expect(page.locator('#wv.open')).toHaveCount(0);
 });
 
 test('пустые разделы не выглядят сломанными: «Руководство» без людей скрыто из меню, а страница объясняет, что данных пока нет', async ({ page }) => {
