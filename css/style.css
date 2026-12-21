@@ -1468,7 +1468,6 @@ html:not([data-page=cabinet]) .bar .btn.o:hover{background:rgba(0,0,0,.05)}
 .strip h2{max-width:none;color:#f5f5f7!important}
 .strip p{color:#a1a1a6;margin:16px auto 0;font-size:clamp(17px,1.6vw,21px);max-width:640px}
 .strip .tlink{color:#ff6961;display:inline-block;margin-top:20px}
-.sphoto{display:block;width:100%;height:clamp(280px,42vw,560px);object-fit:cover;object-position:50% 10%;border-radius:28px;margin-top:clamp(40px,5vw,56px)}
 /* этапы и заказчики */
 .steps{gap:20px}
 .steps::before{display:none}
