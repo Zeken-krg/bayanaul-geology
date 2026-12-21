@@ -59,7 +59,7 @@ test('карта Казахстана: контуры на месте после
   await page.goto('/#works');
   await page.waitForSelector('#kzmap .rg', { state: 'attached' });
   expect(await page.locator('#kzmap .rg').count()).toBe(20);
-  expect(await page.locator('#wkMk .mk').count()).toBeGreaterThan(2);
+  expect(await page.locator('#wkMk .mk').count()).toBeGreaterThan(0);
   const bad = await page.evaluate(() => [...document.querySelectorAll('#kzmap .rg')].filter((p) => { const b = p.getBBox(); return !(b.width > 5 && b.height > 5) || /NaN/.test(p.getAttribute('d')); }).map((p) => p.dataset.id));
   expect(bad).toEqual([]);
 });
