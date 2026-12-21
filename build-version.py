@@ -17,7 +17,7 @@ def rw(path, fn):
     if out != s: open(path, 'wb').write(out.encode('utf-8'))
 
 # 1) js/cabinet.js: подгружаемые вкладки
-rw('js/cabinet.js', lambda s: re.sub(r"'js/(docs|admin|autofill)\.js(\?v=[0-9a-f]+)?'", lambda m: "'js/%s.js?v=%s'" % (m.group(1), h('js/%s.js' % m.group(1))), s))
+rw('js/cabinet.js', lambda s: re.sub(r"'js/(docs|admin|autofill|requests)\.js(\?v=[0-9a-f]+)?'", lambda m: "'js/%s.js?v=%s'" % (m.group(1), h('js/%s.js' % m.group(1))), s))
 # 2) index.html: свои скрипты и стили
 rw('index.html', lambda s: re.sub(r'(?m)^(<script src="|<link rel="stylesheet" href=")((?:js|css)/[\w.-]+\.(?:js|css))(\?v=[0-9a-f]+)?(")',
     lambda m: m.group(1) + m.group(2) + '?v=' + h(m.group(2)) + m.group(4), s))
