@@ -1720,9 +1720,9 @@ html:not([data-page=cabinet]) ::selection{background:var(--ap-red);color:#fff}
 /* «Выезжаем»: изолинии, как на геологической карте */
 .strip{position:relative;overflow:hidden}
 .strip::before{display:block;content:"";position:absolute;inset:0;background:url(../media/topo.svg) center/cover no-repeat;opacity:.75;pointer-events:none}
-/* подвал: зелёный слоистый рельеф (media/footer-relief*.jpg, нарисован скриптом) с затемнением для читаемости */
-footer{position:relative;overflow:hidden;background:#1f3326 url(../media/footer-relief.jpg) center/cover no-repeat;color:#c9d6cc}
-footer::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,20,14,.55),rgba(10,20,14,.35) 40%,rgba(10,20,14,.6));pointer-events:none}
+/* подвал: тёмно-синие слои с серо-зелёными и бежевыми «облаками» (media/footer-clouds*.jpg, нарисован скриптом) с затемнением для читаемости */
+footer{position:relative;overflow:hidden;background:#141922 url(../media/footer-clouds.jpg) center/cover no-repeat;color:#c9d6cc}
+footer::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(12,15,22,.6),rgba(12,15,22,.45) 40%,rgba(12,15,22,.65));pointer-events:none}
 footer>.wrap{position:relative;z-index:1}
 html:not([data-page=cabinet]) footer .wrap h3{color:#f5f5f7}
 footer a{color:#e3ebe5}footer a:hover{color:#fff}
@@ -1732,7 +1732,7 @@ footer a:focus-visible,.soc.dk a:focus-visible{outline-color:#fff}
 footer .soc.dk a{background:#ffffff12;border-color:#ffffff2e;color:#f5f5f7;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 @media(hover:hover){footer .soc.dk a:hover{background:var(--ap-red);border-color:var(--ap-red);color:#fff}}
 footer .mapw{border-color:#ffffff2e}
-@media(max-width:760px){footer{background-image:url(../media/footer-relief-m.jpg)}}
+@media(max-width:760px){footer{background-image:url(../media/footer-clouds-m.jpg)}}
 /* шапка: тень при прокрутке и тонкая красная полоса «сколько прочитано» */
 html:not([data-page=cabinet]) header{transition:box-shadow .3s var(--eo)}
 html:not([data-page=cabinet]) header.sc{box-shadow:0 6px 24px rgba(0,0,0,.06)}
