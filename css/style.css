@@ -1720,20 +1720,19 @@ html:not([data-page=cabinet]) ::selection{background:var(--ap-red);color:#fff}
 /* «Выезжаем»: изолинии, как на геологической карте */
 .strip{position:relative;overflow:hidden}
 .strip::before{display:block;content:"";position:absolute;inset:0;background:url(../media/topo.svg) center/cover no-repeat;opacity:.75;pointer-events:none}
-/* подвал: чёрный, с густыми светлыми изолиниями (как топокарта) и редкими красными */
-footer{position:relative;overflow:hidden;background:#0b0b0c;color:#a1a1a6}
-footer::before{content:"";position:absolute;inset:0;background:#fff;opacity:.3;-webkit-mask:url(../media/topo-footer.svg) center/cover no-repeat;mask:url(../media/topo-footer.svg) center/cover no-repeat;pointer-events:none}
-footer::after{content:"";position:absolute;inset:0;background:var(--ap-red);opacity:.55;-webkit-mask:url(../media/topo-footer-red.svg) center/cover no-repeat;mask:url(../media/topo-footer-red.svg) center/cover no-repeat;pointer-events:none}
+/* подвал: зелёный слоистый рельеф (media/footer-relief*.jpg, нарисован скриптом) с затемнением для читаемости */
+footer{position:relative;overflow:hidden;background:#1f3326 url(../media/footer-relief.jpg) center/cover no-repeat;color:#c9d6cc}
+footer::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,20,14,.55),rgba(10,20,14,.35) 40%,rgba(10,20,14,.6));pointer-events:none}
 footer>.wrap{position:relative;z-index:1}
 html:not([data-page=cabinet]) footer .wrap h3{color:#f5f5f7}
-footer a{color:#a1a1a6}footer a:hover{color:#fff}
-footer .lic small{color:#86868b}
-footer .copy{border-top-color:#ffffff24;color:#86868b}
+footer a{color:#e3ebe5}footer a:hover{color:#fff}
+footer .lic small{color:#c9d6cc}
+footer .copy{border-top-color:#ffffff2e;color:#c9d6cc}
 footer a:focus-visible,.soc.dk a:focus-visible{outline-color:#fff}
 footer .soc.dk a{background:#ffffff12;border-color:#ffffff2e;color:#f5f5f7;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 @media(hover:hover){footer .soc.dk a:hover{background:var(--ap-red);border-color:var(--ap-red);color:#fff}}
 footer .mapw{border-color:#ffffff2e}
-@media(max-width:760px){footer::before{opacity:.2}footer::after{opacity:.4}}
+@media(max-width:760px){footer{background-image:url(../media/footer-relief-m.jpg)}}
 /* шапка: тень при прокрутке и тонкая красная полоса «сколько прочитано» */
 html:not([data-page=cabinet]) header{transition:box-shadow .3s var(--eo)}
 html:not([data-page=cabinet]) header.sc{box-shadow:0 6px 24px rgba(0,0,0,.06)}
