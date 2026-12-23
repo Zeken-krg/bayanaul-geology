@@ -34,6 +34,21 @@
       "text": "2 скважины."
     },
     {
+      "id": "k13",
+      "name": "Актобе",
+      "coords": "50.362139, 57.081205",
+      "work": "Бурение скважин",
+      "date": "2026-03",
+      "text": "33 скважины глубиной от 5 до 20 м.",
+      "media": [
+        {
+          "type": "video",
+          "src": "media/objects/aktobe-1.mp4",
+          "poster": "media/objects/aktobe-1-poster.jpg"
+        }
+      ]
+    },
+    {
       "id": "gr-rodionovka",
       "name": "Разведочное бурение",
       "coords": "51.058956, 70.913823",
