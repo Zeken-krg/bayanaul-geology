@@ -1,5 +1,6 @@
 // Настоящий браузер (Chromium): десктоп и телефон. Внешние сети (Supabase, плитки карты, шрифты) отрезаны.
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { test, expect } from '@playwright/test';
 
 async function open(page, hash = '', { net = false } = {}) {
@@ -13,7 +14,7 @@ async function open(page, hash = '', { net = false } = {}) {
 }
 
 // На сайте пока один объект — кластеры, объект без медиа и листание проверяем на тестовом наборе из 10 точек
-const manyObjects = (page) => page.route('**/content/objects.json', (r) => r.fulfill({ path: new URL('./fixtures/objects-many.json', import.meta.url).pathname, contentType: 'application/json' }));
+const manyObjects = (page) => page.route('**/content/objects.json', (r) => r.fulfill({ path: fileURLToPath(new URL('./fixtures/objects-many.json', import.meta.url)), contentType: 'application/json' }));
 
 test('главная: нет ошибок JS и нарушений CSP, нет горизонтальной прокрутки', async ({ page }) => {
   const problems = await open(page);
@@ -40,7 +41,7 @@ test('объекты: точка на карте открывает карточ
   const problems = await open(page, 'works');
   await page.waitForSelector('#wkMk .mk', { state: 'attached' });
   const phone = await page.evaluate(() => matchMedia('(max-width:860px)').matches);
-  const pick = async () => { if (phone) await page.locator('#wkSegList').click(); await page.locator('#wkList .wk-card', { hasText: 'Абай' }).first().click(); await expect(page.locator('.wk-pop h3')).toHaveText('Абай'); };
+  const pick = async () => { if (phone) await page.locator('#wkSegList').click(); await page.fill('#wkQ', 'Абай'); await page.locator('#wkList .wk-card', { hasText: 'Абай' }).first().click(); await expect(page.locator('.wk-pop h3')).toHaveText('Абай'); };
   await pick();
   await expect(page.locator('.wk-pop')).toBeVisible();
   await page.locator('.wk-pop .wk-btn.go').click();

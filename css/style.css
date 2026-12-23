@@ -1809,3 +1809,8 @@ html[data-page=cabinet] .logo img{height:28px}
   .eqb>*{align-self:start}
   .eqb>h3{grid-row:1}.eqb>.eqthumbs{grid-row:2;margin-top:12px}.eqb>p{grid-row:3;margin-top:14px}.eqb>.eqt{grid-row:4;margin-top:14px}.eqb>.btn{grid-row:5;margin-top:14px;justify-self:start}
 }}
+
+/* «Объекты»: длинный список не рисуется целиком, «Показать ещё» */
+.wk-card{content-visibility:auto;contain-intrinsic-size:auto 112px}
+.wk-more{display:block;width:calc(100% - 16px);margin:8px;padding:12px;border:0;border-radius:14px;background:#f5f5f7;color:var(--ap-ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.wk-more:hover{background:#ebebef}
