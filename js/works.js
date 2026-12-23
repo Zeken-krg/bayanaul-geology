@@ -119,9 +119,10 @@ function draw(){
   const sp=scr.find(p=>p.o.id===S.sel);if(sp){used.add(sp.o.id);CL.push({x:sp.x,y:sp.y,m:[sp.o]})}
   for(const p of scr){if(used.has(p.o.id))continue;const m=[p];used.add(p.o.id);for(const q of scr)if(!used.has(q.o.id)&&Math.hypot(q.x-p.x,q.y-p.y)<R){m.push(q);used.add(q.o.id)}
     CL.push({x:m.reduce((a,q)=>a+q.x,0)/m.length,y:m.reduce((a,q)=>a+q.y,0)/m.length,m:m.map(q=>q.o)})}
-  const lbl=!isPhone()&&view.s>base().s*2.2;let h='';
+  /* подпись у точки — только если название не повторяется: одинаковые «Разведочное бурение» ничего не говорят */
+  const lbl=!isPhone()&&view.s>base().s*2.2,cnt={};ALL.forEach(o=>cnt[o.name]=(cnt[o.name]||0)+1);let h='';
   CL.forEach((c,i)=>{if(c.x<-40||c.y<-40||c.x>W+40||c.y>H+40)return;const ids=E(c.m.map(o=>o.id).join(' ')),pos=`left:${c.x.toFixed(1)}px;top:${c.y.toFixed(1)}px`;
-    if(c.m.length===1){const o=c.m[0];h+=`<button type="button" class="mk one${o.hasV?' v':''}${S.sel===o.id?' sel':''}" style="${pos}" data-c="${i}" data-ids="${ids}" aria-label="${E(o.name+(o.work?', '+o.work:''))}">${o.hasV?PLAY:''}</button>`+(lbl?`<span class="mkl" style="left:${(c.x+(o.hasV?10:4)).toFixed(1)}px;top:${c.y.toFixed(1)}px">${E(o.name)}</span>`:'')}
+    if(c.m.length===1){const o=c.m[0];h+=`<button type="button" class="mk one${o.hasV?' v':''}${S.sel===o.id?' sel':''}" style="${pos}" data-c="${i}" data-ids="${ids}" aria-label="${E(o.name+(o.work?', '+o.work:''))}">${o.hasV?PLAY:''}</button>`+(lbl&&cnt[o.name]===1?`<span class="mkl" style="left:${(c.x+(o.hasV?10:4)).toFixed(1)}px;top:${c.y.toFixed(1)}px">${E(o.name)}</span>`:'')}
     else{const sz=Math.round(Math.min(56,28+Math.sqrt(c.m.length)*5));h+=`<button type="button" class="mk cl${c.m.some(o=>o.id===S.sel)?' sel':''}" style="${pos};width:${sz}px;height:${sz}px" data-c="${i}" data-ids="${ids}" aria-label="${c.m.length} ${pl(c.m.length,['объект','объекта','объектов'])}: приблизить">${c.m.length}</button>`}});
   mks.innerHTML=h;placePop();
 }
@@ -137,7 +138,7 @@ let pop=null,popAt=null;
 function closePop(){if(pop){pop.remove();pop=null;popAt=null}if(S.sel){S.sel=null;list.querySelectorAll('.wk-card.sel').forEach(c=>c.classList.remove('sel'));draw()}}
 function openPop(o){closePop();S.sel=o.id;const c=cover(o),v=o.media.find(m=>m.type==='video');
   pop=document.createElement('div');pop.className='wk-pop';popAt=o;
-  pop.innerHTML=`<button type="button" class="x" aria-label="Закрыть">✕</button><div class="pi">${c?`<img src="${E(c)}" alt="">`:''}${v?`<button type="button" class="play go" aria-label="Смотреть видео">${PLAY}</button>`:''}</div><div class="pb"><h3>${E(o.name)}</h3><div class="r">${E(o.region)}${o.date?' · '+fdate(o.date):''}</div><div class="w">${E(o.work)}</div>${o.media.length?`<button type="button" class="wk-btn go">${v?PLAY+'Смотреть видео':'Смотреть фото · '+o.media.length}</button>`:'<div class="r">Фото и видео скоро добавим</div>'}</div>`;
+  pop.innerHTML=`<button type="button" class="x" aria-label="Закрыть">✕</button><div class="pi">${c?`<img src="${E(c)}" alt="">`:''}${v?`<button type="button" class="play go" aria-label="Смотреть видео">${PLAY}</button>`:''}</div><div class="pb"><h3>${E(o.name)}</h3><div class="r">${E(o.region)}${o.place?' · '+E(o.place):''}${o.date?' · '+fdate(o.date):''}</div><div class="w">${E(o.work)}</div>${o.media.length?`<button type="button" class="wk-btn go">${v?PLAY+'Смотреть видео':'Смотреть фото · '+o.media.length}</button>`:'<div class="r">Фото и видео скоро добавим</div>'}</div>`;
   if(!c)pop.classList.add('noimg');
   mapw.appendChild(pop);pop.querySelector('.x').onclick=e=>{e.stopPropagation();closePop()};
   pop.querySelectorAll('.go').forEach(b=>b.onclick=()=>openViewer(o));
