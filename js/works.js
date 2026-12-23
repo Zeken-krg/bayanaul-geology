@@ -55,16 +55,8 @@ function apply(){
   const nv=ALL.filter(o=>o.hasV).length;
   document.getElementById('wkStats').innerHTML=`<div><b>${ALL.length}</b>${pl(ALL.length,['объект','объекта','объектов'])}</div>${nv?`<div><b>${nv}</b>видео</div>`:''}<div><b>${regs.size}</b>${pl(regs.size,['регион','региона','регионов'])}</div>`;
   for(const id in regEls){regEls[id].classList.toggle('act',fr.has(id));regEls[id].classList.toggle('on',id===S.rid)}
-  chips();renderList();crumb();draw();reel();
+  renderList();crumb();draw();reel();
 }
-function chips(){
-  const base=ALL.filter(o=>(!S.vid||o.hasV)&&(!S.rid||o.rid===S.rid));
-  let h=ALL.some(o=>o.hasV)?`<button type="button" class="wk-chip vid" data-vid aria-pressed="${S.vid}">${PLAY}С видео</button>`:'';
-  h+=`<button type="button" class="wk-chip" data-k="" aria-pressed="${!S.k}">Все работы</button>`;
-  KINDS.forEach(k=>{const n=base.filter(o=>o.kind===k[0]).length;if(n||S.k===k[0])h+=`<button type="button" class="wk-chip" data-k="${k[0]}" aria-pressed="${S.k===k[0]}">${k[1]} <i>${n}</i></button>`});
-  $('#wkChips').innerHTML=h;
-}
-$('#wkChips').addEventListener('click',e=>{const b=e.target.closest('.wk-chip');if(!b)return;if(b.hasAttribute('data-vid'))S.vid=!S.vid;else S.k=b.dataset.k||null;closePop();apply()});
 $('#wkQ').addEventListener('input',e=>{S.q=e.target.value;closePop();apply()});
 const cover=o=>{const v=o.media.find(m=>m.type==='video');if(v&&v.poster)return v.poster;const i=o.media.find(m=>m.type!=='video');return i?i.src:''};
 const badge=o=>{const v=o.media.filter(m=>m.type==='video').length,f=o.media.length-v;return v?`<span class="pl">${PLAY}${v>1?v+' видео':'видео'}</span>`:f?`<span class="ph">${f} фото</span>`:''};

@@ -14,6 +14,14 @@
           "poster": "media/objects/abay-1-poster.jpg"
         }
       ]
+    },
+    {
+      "id": "k11",
+      "name": "Павлодар",
+      "coords": "52°21'44.44\"N 76°54'04.86\"E",
+      "work": "",
+      "date": "",
+      "media": []
     }
   ]
 }
