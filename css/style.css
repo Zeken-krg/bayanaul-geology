@@ -1528,7 +1528,7 @@ html[data-page=cabinet] .hcta{display:none}
 .wk-hd h2{font-size:clamp(38px,6vw,68px);letter-spacing:-.035em;line-height:1.03;margin:0 0 14px}
 .wk-hd>p{color:var(--ap-mute);font-size:clamp(16px,1.6vw,19px);line-height:1.45;max-width:620px;margin:0 auto}
 .wk-stats{display:flex;justify-content:center;gap:clamp(24px,4vw,44px);margin-top:24px;font-size:13px;color:var(--ap-mute)}
-.wk-stats b{display:block;font-size:clamp(24px,3vw,32px);letter-spacing:-.03em;color:var(--ap-ink);font-weight:600}
+.wk-stats b{display:block;font-size:clamp(24px,3vw,32px);letter-spacing:-.03em;color:var(--ap-ink);font-weight:600;font-variant-numeric:tabular-nums}
 .wk{--wk-top:52px}
 .wk-box{display:grid;grid-template-columns:minmax(300px,370px) minmax(0,1fr);height:min(760px,calc(100vh - 110px));min-height:560px;background:#fff;border-radius:28px;box-shadow:0 4px 24px rgba(0,0,0,.07);overflow:hidden;border:1px solid rgba(0,0,0,.04)}
 .wk-panel{display:flex;flex-direction:column;border-right:1px solid #e5e5ea;min-height:0;min-width:0}

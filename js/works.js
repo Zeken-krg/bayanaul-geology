@@ -48,12 +48,20 @@ const start=async()=>{
   addEventListener('resize',()=>{if(!vw.classList.contains('open'))setView(base())});
 };
 const sorted=a=>a.sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.hasV-a.hasV)||a.name.localeCompare(b.name,'ru'));
+// Цифры над картой: рисуем один раз и считаем от 0 до значения, когда блок попадает на экран
+let statsDone=false;
+function stats(n,nv,nr){if(statsDone)return;statsDone=true;const box=document.getElementById('wkStats');
+  box.innerHTML=`<div><b data-n="${n}">${n}</b>${pl(n,['объект','объекта','объектов'])}</div>${nv?`<div><b data-n="${nv}">${nv}</b>видео</div>`:''}<div><b data-n="${nr}">${nr}</b>${pl(nr,['регион','региона','регионов'])}</div>`;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches||!('IntersectionObserver' in window))return;
+  const bs=[...box.querySelectorAll('b[data-n]')];bs.forEach(b=>{b.style.minWidth=b.offsetWidth+'px';b.textContent='0'});
+  const run=()=>{const t0=performance.now(),D=1100;const f=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);bs.forEach(b=>b.textContent=Math.round(+b.dataset.n*e));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)};
+  const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){io.disconnect();run()}},{threshold:.6});io.observe(box)}
 function apply(){
   const q=S.q.trim().toLowerCase();
   F=sorted(ALL.filter(o=>(!S.k||o.kind===S.k)&&(!S.vid||o.hasV)&&(!S.rid||o.rid===S.rid)&&(!q||(o.name+' '+o.region+' '+o.work+' '+o.place).toLowerCase().includes(q))));
   const regs=new Set(ALL.map(o=>o.rid).filter(Boolean)),fr=new Set(F.map(o=>o.rid));
   const nv=ALL.filter(o=>o.hasV).length;
-  document.getElementById('wkStats').innerHTML=`<div><b>${ALL.length}</b>${pl(ALL.length,['объект','объекта','объектов'])}</div>${nv?`<div><b>${nv}</b>видео</div>`:''}<div><b>${regs.size}</b>${pl(regs.size,['регион','региона','регионов'])}</div>`;
+  stats(ALL.length,nv,regs.size);
   for(const id in regEls){regEls[id].classList.toggle('act',fr.has(id));regEls[id].classList.toggle('on',id===S.rid)}
   renderList();crumb();draw();reel();
 }
