@@ -168,20 +168,22 @@ const vw=document.getElementById('wv');let Q=[],qi=0,mi=0,last=null;
 const V=s=>vw.querySelector(s);
 function openViewer(o,queue){if(!o)return;last=document.activeElement;Q=(queue||F).filter(x=>x.media.length);qi=Q.indexOf(o);if(qi<0){Q=[o];qi=0}mi=Math.max(0,o.media.findIndex(m=>m.type==='video'));
   vw.classList.add('open');vw.setAttribute('aria-hidden','false');document.documentElement.style.overflow='hidden';show();V('.wv-x').focus({preventScroll:true,focusVisible:false})}
-function closeViewer(){if(!vw.classList.contains('open'))return;vw.classList.remove('open');vw.setAttribute('aria-hidden','true');document.documentElement.style.overflow='';const v=V('video');if(v)v.pause();V('#wvMedia').innerHTML='';if(last&&last.focus)last.focus({preventScroll:true})}
+function closeViewer(){if(!vw.classList.contains('open'))return;clearTimeout(T);vw.classList.remove('open');vw.setAttribute('aria-hidden','true');document.documentElement.style.overflow='';const v=V('video');if(v)v.pause();V('#wvMedia').innerHTML='';if(last&&last.focus)last.focus({preventScroll:true})}
 const coordTxt=o=>o.coords?o.coords[0].toFixed(4)+'° с. ш., '+o.coords[1].toFixed(4)+'° в. д.':'';
 function mini(o){const s=.75,w=340/s,h=150/s;return`<svg viewBox="${(o.x-w/2).toFixed(1)} ${(o.y-h/2).toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${MAP.regions.map(r=>`<path class="${r.id===o.rid?'a':''}" d="${r.d}"/>`).join('')}<circle cx="${o.x}" cy="${o.y}" r="5"/></svg>`}
-function show(){const o=Q[qi],m=o.media[mi];
+let T=0;const PH=5000;// фото листаются сами через 5 с, видео — по окончании
+const autoM=()=>{const o=Q[qi];if(!vw.classList.contains('open')||o.media.length<2)return;mi=(mi+1)%o.media.length;show()};
+function show(){clearTimeout(T);const o=Q[qi],m=o.media[mi],many=o.media.length>1;
   V('#wvCount').textContent=Q.length>1?(qi+1)+' / '+Q.length:'';
-  V('#wvProg').innerHTML=o.media.length>1?o.media.map((_,i)=>`<i><b style="width:${i<mi?100:0}%"></b></i>`).join(''):'';
+  V('#wvProg').innerHTML=o.media.length?o.media.map((_,i)=>`<i data-pi="${i}" title="${i+1} из ${o.media.length}"><b style="width:${i<mi?100:0}%"></b></i>`).join(''):'';
   const md=V('#wvMedia');
-  if(m.type==='video'){md.innerHTML=`<video src="${E(m.src)}"${m.poster?` poster="${E(m.poster)}"`:''} autoplay muted playsinline loop preload="metadata"></video><button type="button" class="wv-snd" aria-label="Включить звук">🔇</button>`;
+  if(m.type==='video'){md.innerHTML=`<video src="${E(m.src)}"${m.poster?` poster="${E(m.poster)}"`:''} autoplay muted playsinline${many?'':' loop'} preload="metadata"></video><button type="button" class="wv-snd" aria-label="Включить звук">🔇</button>`;
     const v=md.querySelector('video'),pr=V('#wvProg').children[mi],bar=pr&&pr.firstChild,sb=md.querySelector('.wv-snd');
-    const p=v.play();if(p&&p.catch)p.catch(()=>{});
+    const p=v.play();if(p&&p.catch)p.catch(()=>{});if(many)v.onended=autoM;
     v.ontimeupdate=()=>{if(bar&&v.duration)bar.style.width=(v.currentTime/v.duration*100)+'%'};v.onclick=()=>v.paused?v.play():v.pause();
     sb.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
     sb.onclick=e=>{e.stopPropagation();v.muted=!v.muted;sb.setAttribute('aria-label',v.muted?'Включить звук':'Выключить звук');sb.innerHTML=v.muted?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>'}}
-  else{md.innerHTML=`<img src="${E(m.src)}" alt="${E(o.name)}">`;const b=V('#wvProg').children[mi];if(b)b.firstChild.style.width='100%'}
+  else{md.innerHTML=`<img src="${E(m.src)}" alt="${E(o.name)}">`;const b=V('#wvProg').children[mi];if(b){const w=b.firstChild;if(many&&!RM.matches){w.style.transition='width '+PH+'ms linear';requestAnimationFrame(()=>requestAnimationFrame(()=>w.style.width='100%'));T=setTimeout(autoM,PH)}else w.style.width='100%'}}
   const th=o.media.length>1?`<div class="wv-more" data-own>${o.media.map((x,i)=>`<button type="button" data-mi="${i}" class="${i===mi?'cur':''}${x.type==='video'?' v':''}" aria-label="${x.type==='video'?'Видео':'Фото'} ${i+1}"><img src="${E(x.poster||x.src)}" alt=""></button>`).join('')}</div>`:'';
   const near=sorted(ALL.filter(x=>x.rid===o.rid&&x.id!==o.id&&x.media.length)).slice(0,6);
   const info=`<div class="r">${E(o.region)}${o.date?' · '+fdate(o.date):''}</div><h2>${E(o.name)}</h2><div class="w">${E(o.work)}${o.place?' · '+E(o.place):''}</div>`;
@@ -195,6 +197,7 @@ vw.addEventListener('click',e=>{
   if(e.target.closest('.wv-prev')){nextO(-1);return}if(e.target.closest('.wv-next')){nextO(1);return}
   if(e.target.closest('[data-map]')){const o=Q[qi];closeViewer();if(isPhone())setV('map');root.scrollIntoView({behavior:RM.matches?'auto':'smooth',block:'start'});setTimeout(()=>focusObj(o),350);return}
   if(e.target.closest('a[href="#request"]')){closeViewer();return}
+  const pi=e.target.closest('#wvProg [data-pi]');if(pi){mi=+pi.dataset.pi;show();return}
   const t=e.target.closest('[data-own] button');if(t){mi=+t.dataset.mi;show();return}
   const n=e.target.closest('[data-near] button');if(n){const x=ALL.find(z=>z.id===n.dataset.id);let k=Q.indexOf(x);if(k<0){Q.splice(qi+1,0,x);k=qi+1}qi=k;mi=Math.max(0,x.media.findIndex(m=>m.type==='video'));show()}
 });
@@ -218,5 +221,5 @@ const go=()=>{if(go.done)return;go.done=1;start()};
 if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();go()}},{rootMargin:'700px'});io.observe(root)}else go();
 /* раздел мог быть скрыт (другая страница) — пересчитать камеру, когда он стал видимым */
 if('ResizeObserver' in window){let w0=0;const ro=new ResizeObserver(()=>{const w=mapw.clientWidth;if(w&&w!==w0&&MAP){w0=w;closePop();setView(base())}});ro.observe(mapw)}
-window.__works={focus:n=>{const o=ALL.find(x=>x.name===n);if(o)focusObj(o)},open:n=>openViewer(n?ALL.find(x=>x.name===n):ALL.find(x=>x.media.length)),setV,all:()=>ALL};
+window.__works={focus:n=>{const o=ALL.find(x=>x.name===n);if(o)focusObj(o)},open:n=>openViewer(n?ALL.find(x=>x.id===n||x.name===n):ALL.find(x=>x.media.length)),setV,all:()=>ALL};
 })();
