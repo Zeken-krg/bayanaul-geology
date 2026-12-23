@@ -442,8 +442,8 @@
       ]
     },
     {
-      "id": "gr-niva",
-      "name": "Нива",
+      "id": "gr-igs-21",
+      "name": "Разведочные скважины",
       "coords": "51.081229, 69.359773",
       "work": "Инженерно-геологические изыскания",
       "date": "2025-11",
@@ -451,15 +451,15 @@
       "media": [
         {
           "type": "image",
-          "src": "media/objects/gr-niva-1.webp"
+          "src": "media/objects/gr-igs-21-1.webp"
         },
         {
           "type": "image",
-          "src": "media/objects/gr-niva-2.webp"
+          "src": "media/objects/gr-igs-21-2.webp"
         },
         {
           "type": "image",
-          "src": "media/objects/gr-niva-3.webp"
+          "src": "media/objects/gr-igs-21-3.webp"
         }
       ]
     },
