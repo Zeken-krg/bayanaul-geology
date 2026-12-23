@@ -30,6 +30,883 @@
       "work": "",
       "date": "",
       "media": []
+    },
+    {
+      "id": "gr-rodionovka",
+      "name": "Родионовка",
+      "coords": "51.058956, 70.913823",
+      "work": "Инженерно-геологические изыскания",
+      "date": "2025-10",
+      "text": "Геологический резерв, участок 9,1 га, 6 скважин глубиной 4 м.",
+      "media": [
+        {
+          "type": "image",
+          "src": "media/objects/gr-rodionovka-3.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-rodionovka-1.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-rodionovka-2.webp"
+        }
+      ]
+    },
+    {
+      "id": "gr-urozhaynoe",
+      "name": "Урожайное",
+      "coords": "50.998906, 70.798075",
+      "work": "Инженерно-геологические изыскания",
+      "date": "2025-10",
+      "text": "Геологический резерв, участок 22,3 га, 6 скважин глубиной 4 м.",
+      "media": [
+        {
+          "type": "image",
+          "src": "media/objects/gr-urozhaynoe-1.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-urozhaynoe-2.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-urozhaynoe-3.webp"
+        }
+      ]
+    },
+    {
+      "id": "gr-orazak-1",
+      "name": "Оразак-1",
+      "coords": "50.981599, 70.712394",
+      "work": "Инженерно-геологические изыскания",
+      "date": "2025-11",
+      "text": "Геологический резерв, участок 24,7 га, 6 скважин глубиной 4 м.",
+      "media": [
+        {
+          "type": "image",
+          "src": "media/objects/gr-orazak-1-3.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-orazak-1-1.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-orazak-1-2.webp"
+        }
+      ]
+    },
+    {
+      "id": "gr-orazak-2",
+      "name": "Оразак-2",
+      "coords": "50.940401, 70.667155",
+      "work": "Инженерно-геологические изыскания",
+      "date": "2025-10",
+      "text": "Геологический резерв, участок 6,58 га, 6 скважин глубиной 4 м.",
+      "media": [
+        {
+          "type": "image",
+          "src": "media/objects/gr-orazak-2-1.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-orazak-2-2.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-orazak-2-3.webp"
+        }
+      ]
+    },
+    {
+      "id": "gr-sabyndy",
+      "name": "Сабынды",
+      "coords": "50.909907, 70.569447",
+      "work": "Инженерно-геологические изыскания",
+      "date": "2025-10",
+      "text": "Геологический резерв, участок 19,9 га, 6 скважин глубиной 4 м.",
+      "media": [
+        {
+          "type": "image",
+          "src": "media/objects/gr-sabyndy-3.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-sabyndy-1.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-sabyndy-2.webp"
+        }
+      ]
+    },
+    {
+      "id": "gr-karaegin",
+      "name": "Караегин",
+      "coords": "50.838788, 70.330202",
+      "work": "Инженерно-геологические изыскания",
+      "date": "2025-11",
+      "text": "Геологический резерв, участок 20,23 га, 6 скважин глубиной 4 м.",
+      "media": [
+        {
+          "type": "image",
+          "src": "media/objects/gr-karaegin-1.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-karaegin-2.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-karaegin-3.webp"
+        }
+      ]
+    },
+    {
+      "id": "gr-shunkyr",
+      "name": "Шункыр",
+      "coords": "50.809833, 70.248854",
+      "work": "Инженерно-геологические изыскания",
+      "date": "2025-10",
+      "text": "Геологический резерв, участок 23,5 га, 6 скважин глубиной 4 м.",
+      "media": [
+        {
+          "type": "image",
+          "src": "media/objects/gr-shunkyr-2.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-shunkyr-1.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-shunkyr-3.webp"
+        }
+      ]
+    },
+    {
+      "id": "gr-tyngylyk",
+      "name": "Тынгылык",
+      "coords": "50.745407, 70.141518",
+      "work": "Инженерно-геологические изыскания",
+      "date": "2025-10",
+      "text": "Геологический резерв, участок 17,3 га, 6 скважин глубиной 4 м.",
+      "media": [
+        {
+          "type": "image",
+          "src": "media/objects/gr-tyngylyk-1.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-tyngylyk-3.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-tyngylyk-2.webp"
+        }
+      ]
+    },
+    {
+      "id": "gr-zhanteke-6",
+      "name": "Жантеке-6",
+      "coords": "50.822094, 70.163813",
+      "work": "Инженерно-геологические изыскания",
+      "date": "2025-10",
+      "text": "Геологический резерв, участок 17 га, 6 скважин глубиной 4 м.",
+      "media": [
+        {
+          "type": "image",
+          "src": "media/objects/gr-zhanteke-6-1.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-zhanteke-6-2.webp"
+        }
+      ]
+    },
+    {
+      "id": "gr-mayshukur",
+      "name": "Майшукур",
+      "coords": "50.700561, 70.029321",
+      "work": "Инженерно-геологические изыскания",
+      "date": "2025-11",
+      "text": "Геологический резерв, участок 19,2 га, 6 скважин глубиной 4 м.",
+      "media": [
+        {
+          "type": "image",
+          "src": "media/objects/gr-mayshukur-1.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-mayshukur-2.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-mayshukur-3.webp"
+        }
+      ]
+    },
+    {
+      "id": "gr-aktuye",
+      "name": "Актуйе",
+      "coords": "50.633438, 69.983644",
+      "work": "Инженерно-геологические изыскания",
+      "date": "2025-11",
+      "text": "Геологический резерв, участок 24,8 га, 6 скважин глубиной 4 м.",
+      "media": [
+        {
+          "type": "image",
+          "src": "media/objects/gr-aktuye-1.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-aktuye-2.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-aktuye-3.webp"
+        }
+      ]
+    },
+    {
+      "id": "gr-kazhybek",
+      "name": "Кажыбек",
+      "coords": "50.627906, 69.864122",
+      "work": "Инженерно-геологические изыскания",
+      "date": "2025-11",
+      "text": "Геологический резерв, участок 14,7 га, 6 скважин глубиной 4 м.",
+      "media": [
+        {
+          "type": "image",
+          "src": "media/objects/gr-kazhybek-1.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-kazhybek-2.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-kazhybek-3.webp"
+        }
+      ]
+    },
+    {
+      "id": "gr-zhanakonys",
+      "name": "Жанаконыс",
+      "coords": "50.851891, 70.086531",
+      "work": "Инженерно-геологические изыскания",
+      "date": "2025-11",
+      "text": "Геологический резерв, участок 19,9 га, 6 скважин глубиной 4 м.",
+      "media": [
+        {
+          "type": "image",
+          "src": "media/objects/gr-zhanakonys-1.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-zhanakonys-2.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-zhanakonys-3.webp"
+        }
+      ]
+    },
+    {
+      "id": "gr-uzynkol",
+      "name": "Узынколь",
+      "coords": "50.926236, 70.015943",
+      "work": "Инженерно-геологические изыскания",
+      "date": "2025-11",
+      "text": "Геологический резерв, участок 16,2 га, 6 скважин глубиной 4 м.",
+      "media": [
+        {
+          "type": "image",
+          "src": "media/objects/gr-uzynkol-1.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-uzynkol-2.webp"
+        }
+      ]
+    },
+    {
+      "id": "gr-koskol",
+      "name": "Косколь",
+      "coords": "50.989139, 69.923550",
+      "work": "Инженерно-геологические изыскания",
+      "date": "2025-11",
+      "text": "Геологический резерв, участок 14,6 га, 6 скважин глубиной 4 м.",
+      "media": [
+        {
+          "type": "image",
+          "src": "media/objects/gr-koskol-1.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-koskol-2.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-koskol-3.webp"
+        }
+      ]
+    },
+    {
+      "id": "gr-zharlykol",
+      "name": "Жарлыколь",
+      "coords": "51.022153, 69.748750",
+      "work": "Инженерно-геологические изыскания",
+      "date": "2025-11",
+      "text": "Геологический резерв, участок 30,9 га, 6 скважин глубиной 4 м.",
+      "media": [
+        {
+          "type": "image",
+          "src": "media/objects/gr-zharlykol-1.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-zharlykol-2.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-zharlykol-3.webp"
+        }
+      ]
+    },
+    {
+      "id": "gr-shandykol",
+      "name": "Шандыколь",
+      "coords": "51.025910, 69.647100",
+      "work": "Инженерно-геологические изыскания",
+      "date": "2025-11",
+      "text": "Геологический резерв, участок 22,5 га, 6 скважин глубиной 4 м.",
+      "media": [
+        {
+          "type": "image",
+          "src": "media/objects/gr-shandykol-2.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-shandykol-3.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-shandykol-1.webp"
+        }
+      ]
+    },
+    {
+      "id": "gr-armavir",
+      "name": "Армавир",
+      "coords": "51.026393, 69.506703",
+      "work": "Инженерно-геологические изыскания",
+      "date": "2025-11",
+      "text": "Геологический резерв, участок 24,6 га, 6 скважин глубиной 4 м.",
+      "media": [
+        {
+          "type": "image",
+          "src": "media/objects/gr-armavir-1.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-armavir-2.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-armavir-3.webp"
+        }
+      ]
+    },
+    {
+      "id": "gr-egindykol-1",
+      "name": "Егиндыколь 1",
+      "coords": "51.065317, 69.447236",
+      "work": "Инженерно-геологические изыскания",
+      "date": "2025-11",
+      "text": "Геологический резерв, участок 21,6 га, 6 скважин глубиной 4 м.",
+      "media": [
+        {
+          "type": "image",
+          "src": "media/objects/gr-egindykol-1-1.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-egindykol-1-2.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-egindykol-1-3.webp"
+        }
+      ]
+    },
+    {
+      "id": "gr-niva",
+      "name": "Нива",
+      "coords": "51.081229, 69.359773",
+      "work": "Инженерно-геологические изыскания",
+      "date": "2025-11",
+      "text": "Геологический резерв, участок 24,4 га, 6 скважин глубиной 4 м.",
+      "media": [
+        {
+          "type": "image",
+          "src": "media/objects/gr-niva-1.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-niva-2.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-niva-3.webp"
+        }
+      ]
+    },
+    {
+      "id": "gr-stepnyak-1",
+      "name": "Степняк 1",
+      "coords": "51.112892, 69.229635",
+      "work": "Инженерно-геологические изыскания",
+      "date": "2025-11",
+      "text": "Геологический резерв, участок 19 га, 6 скважин глубиной 4 м.",
+      "media": [
+        {
+          "type": "image",
+          "src": "media/objects/gr-stepnyak-1-1.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-stepnyak-1-2.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-stepnyak-1-3.webp"
+        }
+      ]
+    },
+    {
+      "id": "gr-dnepro-1",
+      "name": "Днепро 1",
+      "coords": "51.114314, 69.103403",
+      "work": "Инженерно-геологические изыскания",
+      "date": "2025-11",
+      "text": "Геологический резерв, участок 23,9 га, 6 скважин глубиной 4 м.",
+      "media": [
+        {
+          "type": "image",
+          "src": "media/objects/gr-dnepro-1-1.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-dnepro-1-2.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-dnepro-1-3.webp"
+        }
+      ]
+    },
+    {
+      "id": "gr-korzhinkol-1",
+      "name": "Коржинколь 1",
+      "coords": "51.131087, 68.952202",
+      "work": "Инженерно-геологические изыскания",
+      "date": "2025-11",
+      "text": "Геологический резерв, участок 25 га, 7 скважин глубиной 4 м.",
+      "media": [
+        {
+          "type": "image",
+          "src": "media/objects/gr-korzhinkol-1-1.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-korzhinkol-1-2.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-korzhinkol-1-3.webp"
+        }
+      ]
+    },
+    {
+      "id": "gr-bauman-1",
+      "name": "Бауман 1",
+      "coords": "51.123192, 68.878050",
+      "work": "Инженерно-геологические изыскания",
+      "date": "2025-11",
+      "text": "Геологический резерв, участок 20,8 га, 6 скважин глубиной 4 м.",
+      "media": [
+        {
+          "type": "image",
+          "src": "media/objects/gr-bauman-1-1.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-bauman-1-2.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-bauman-1-3.webp"
+        }
+      ]
+    },
+    {
+      "id": "gr-bauman-2",
+      "name": "Бауман 2",
+      "coords": "51.111518, 68.769181",
+      "work": "Инженерно-геологические изыскания",
+      "date": "2025-11",
+      "text": "Геологический резерв, участок 23 га, 6 скважин глубиной 4 м.",
+      "media": [
+        {
+          "type": "image",
+          "src": "media/objects/gr-bauman-2-1.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-bauman-2-2.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-bauman-2-3.webp"
+        }
+      ]
+    },
+    {
+      "id": "gr-zhylan",
+      "name": "Жылан",
+      "coords": "51.112497, 68.681835",
+      "work": "Инженерно-геологические изыскания",
+      "date": "2025-11",
+      "text": "Геологический резерв, участок 24,2 га, 6 скважин глубиной 4 м.",
+      "media": [
+        {
+          "type": "image",
+          "src": "media/objects/gr-zhylan-1.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-zhylan-2.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-zhylan-3.webp"
+        }
+      ]
+    },
+    {
+      "id": "gr-symtas-2",
+      "name": "Сымтас 2",
+      "coords": "50.588241, 67.674854",
+      "work": "Инженерно-геологические изыскания",
+      "date": "2025-11",
+      "text": "Геологический резерв, участок 23,7 га, 6 скважин глубиной 4 м.",
+      "media": [
+        {
+          "type": "image",
+          "src": "media/objects/gr-symtas-2-1.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-symtas-2-2.webp"
+        }
+      ],
+      "rid": "KZ-39"
+    },
+    {
+      "id": "gr-koykungan-8",
+      "name": "Койкунган 8",
+      "coords": "50.559639, 67.562143",
+      "work": "Инженерно-геологические изыскания",
+      "date": "2025-11",
+      "text": "Геологический резерв, участок 21,1 га, 6 скважин глубиной 4 м.",
+      "media": [
+        {
+          "type": "image",
+          "src": "media/objects/gr-koykungan-8-1.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-koykungan-8-2.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-koykungan-8-3.webp"
+        }
+      ],
+      "rid": "KZ-39"
+    },
+    {
+      "id": "gr-arba-1",
+      "name": "Арба 1",
+      "coords": "50.524648, 67.448169",
+      "work": "Инженерно-геологические изыскания",
+      "date": "2025-11",
+      "text": "Геологический резерв, участок 21,6 га, 6 скважин глубиной 4 м.",
+      "media": [
+        {
+          "type": "image",
+          "src": "media/objects/gr-arba-1-1.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-arba-1-2.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-arba-1-3.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-arba-1-4.webp"
+        }
+      ],
+      "rid": "KZ-39"
+    },
+    {
+      "id": "gr-altyn-karasu",
+      "name": "Алтын-Карасу",
+      "coords": "50.470933, 67.273567",
+      "work": "Инженерно-геологические изыскания",
+      "date": "2025-11",
+      "text": "Геологический резерв, участок 10,2 га, 6 скважин глубиной 4 м.",
+      "media": [
+        {
+          "type": "image",
+          "src": "media/objects/gr-altyn-karasu-1.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-altyn-karasu-2.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-altyn-karasu-3.webp"
+        }
+      ],
+      "rid": "KZ-39"
+    },
+    {
+      "id": "gr-taldy-2",
+      "name": "Талды 2",
+      "coords": "50.439594, 67.146644",
+      "work": "Инженерно-геологические изыскания",
+      "date": "2025-11",
+      "text": "Геологический резерв, участок 17,9 га, 6 скважин глубиной 4 м.",
+      "media": [
+        {
+          "type": "image",
+          "src": "media/objects/gr-taldy-2-1.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-taldy-2-2.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-taldy-2-3.webp"
+        }
+      ],
+      "rid": "KZ-39"
+    },
+    {
+      "id": "gr-taldy-1",
+      "name": "Талды 1",
+      "coords": "50.421379, 67.042127",
+      "work": "Инженерно-геологические изыскания",
+      "date": "2025-11",
+      "text": "Геологический резерв, участок 21,7 га, 6 скважин глубиной 4 м.",
+      "media": [
+        {
+          "type": "image",
+          "src": "media/objects/gr-taldy-1-1.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-taldy-1-2.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-taldy-1-3.webp"
+        }
+      ]
+    },
+    {
+      "id": "gr-krivaya-noga",
+      "name": "Кривая нога",
+      "coords": "50.379558, 66.940941",
+      "work": "Инженерно-геологические изыскания",
+      "date": "2025-11",
+      "text": "Геологический резерв, участок 24,9 га, 6 скважин глубиной 4 м.",
+      "media": [
+        {
+          "type": "image",
+          "src": "media/objects/gr-krivaya-noga-1.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-krivaya-noga-2.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-krivaya-noga-3.webp"
+        }
+      ]
+    },
+    {
+      "id": "gr-zhosaly-1",
+      "name": "Жосалы 1",
+      "coords": "50.324494, 66.874357",
+      "work": "Инженерно-геологические изыскания",
+      "date": "2025-11",
+      "text": "Геологический резерв, участок 24,8 га, 6 скважин глубиной 4 м.",
+      "media": [
+        {
+          "type": "image",
+          "src": "media/objects/gr-zhosaly-1-1.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-zhosaly-1-2.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-zhosaly-1-3.webp"
+        }
+      ]
+    },
+    {
+      "id": "gr-aydar",
+      "name": "Айдар",
+      "coords": "50.296422, 66.782919",
+      "work": "Инженерно-геологические изыскания",
+      "date": "2025-11",
+      "text": "Геологический резерв, участок 23,2 га, 6 скважин глубиной 4 м.",
+      "media": [
+        {
+          "type": "image",
+          "src": "media/objects/gr-aydar-1.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-aydar-2.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-aydar-3.webp"
+        }
+      ]
+    },
+    {
+      "id": "gr-baykozha-1",
+      "name": "Байкожа 1",
+      "coords": "50.322065, 66.669898",
+      "work": "Инженерно-геологические изыскания",
+      "date": "2025-11",
+      "text": "Геологический резерв, участок 11,6 га, 6 скважин глубиной 4 м.",
+      "media": [
+        {
+          "type": "image",
+          "src": "media/objects/gr-baykozha-1-1.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-baykozha-1-3.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-baykozha-1-2.webp"
+        }
+      ]
+    },
+    {
+      "id": "gr-akserek",
+      "name": "Аксерек",
+      "coords": "51.090454, 69.172356",
+      "work": "Инженерно-геологические изыскания",
+      "date": "2025-11",
+      "text": "Геологический резерв, участок 7,52 га, 4 скважины глубиной 4 м.",
+      "media": [
+        {
+          "type": "image",
+          "src": "media/objects/gr-akserek-2.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-akserek-3.webp"
+        },
+        {
+          "type": "image",
+          "src": "media/objects/gr-akserek-1.webp"
+        }
+      ]
+    },
+    {
+      "id": "gr-karakoz",
+      "name": "Каракоз",
+      "coords": "50.882496, 70.483020",
+      "work": "Инженерно-геологические изыскания",
+      "date": "",
+      "text": "Геологический резерв, участок 21,51 га, 8 скважин.",
+      "media": []
+    },
+    {
+      "id": "gr-arba-2",
+      "name": "Арба 2",
+      "coords": "50.518509, 67.344697",
+      "work": "Инженерно-геологические изыскания",
+      "date": "",
+      "text": "Геологический резерв, участок 12,81 га, 6 скважин.",
+      "media": [],
+      "rid": "KZ-39"
+    },
+    {
+      "id": "gr-dopolnitelnyy",
+      "name": "Дополнительный",
+      "coords": "50.362614, 66.584282",
+      "work": "Инженерно-геологические изыскания",
+      "date": "",
+      "text": "Геологический резерв, участок 20,25 га, 6 скважин.",
+      "media": []
+    },
+    {
+      "id": "gr-symtas-1",
+      "name": "Сымтас 1",
+      "coords": "50.680794, 67.679977",
+      "work": "Инженерно-геологические изыскания",
+      "date": "",
+      "text": "Геологический резерв, участок 18,7 га, 6 скважин.",
+      "media": []
+    },
+    {
+      "id": "gr-symtas-3",
+      "name": "Сымтас 3",
+      "coords": "50.624077, 67.753637",
+      "work": "Инженерно-геологические изыскания",
+      "date": "",
+      "text": "Геологический резерв, участок 36,78 га, 8 скважин.",
+      "media": [],
+      "rid": "KZ-39"
+    },
+    {
+      "id": "gr-symtas-4",
+      "name": "Сымтас 4",
+      "coords": "50.569582, 67.637309",
+      "work": "Инженерно-геологические изыскания",
+      "date": "",
+      "text": "Геологический резерв, участок 20,25 га, 8 скважин.",
+      "media": [],
+      "rid": "KZ-39"
+    },
+    {
+      "id": "gr-shalgay",
+      "name": "Шалгай",
+      "coords": "50.713453, 67.793503",
+      "work": "Инженерно-геологические изыскания",
+      "date": "",
+      "text": "Геологический резерв, участок 35,99 га, 8 скважин.",
+      "media": []
     }
   ]
 }
