@@ -1604,6 +1604,7 @@ html[data-page=cabinet] .hcta{display:none}
 .wk-pop .gh{padding:16px 48px 4px 14px;font-size:13px;color:var(--ap-mute)}
 .wk-pop .gl{max-height:280px;overflow:auto;padding:6px}
 .wk-pop .gl .th{width:44px;height:58px}
+.wk-pop .gl .pl{font-size:0;gap:0;padding:0;width:20px;height:20px;justify-content:center;border-radius:50%}.wk-pop .gl .pl svg{width:8px;height:8px}
 .wk-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:40px;padding:0 16px;border-radius:980px;border:0;background:var(--ap-red);color:#fff;font:500 14px var(--ap-font);cursor:pointer;text-decoration:none}
 .wk-btn svg{width:11px;height:11px}
 .wk-btn:hover{background:var(--ap-red2)}

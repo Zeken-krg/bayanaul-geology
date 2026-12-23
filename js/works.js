@@ -137,8 +137,10 @@ function openPop(o){closePop();S.sel=o.id;const c=cover(o),v=o.media.find(m=>m.t
   const lc=list.querySelector(`[data-id="${cssq(o.id)}"]`);if(lc&&!isPhone()){const lr=list.getBoundingClientRect(),cr=lc.getBoundingClientRect();if(cr.top<lr.top||cr.bottom>lr.bottom)list.scrollTo({top:list.scrollTop+cr.top-lr.top-list.clientHeight/3,behavior:RM.matches?'auto':'smooth'})}
 }
 function openGroup(c){closePop();pop=document.createElement('div');pop.className='wk-pop g';popAt={x:c.m[0].x,y:c.m[0].y};
-  pop.innerHTML=`<button type="button" class="x lt" aria-label="Закрыть">✕</button><div class="gh">${c.m.length} ${pl(c.m.length,['объект','объекта','объектов'])} в одной точке</div><div class="gl">${c.m.map(card).join('')}</div>`;
-  mapw.appendChild(pop);pop.querySelector('.x').onclick=()=>closePop();pop.querySelector('.gl').onclick=e=>{const b=e.target.closest('.wk-card');if(b)openPop(ALL.find(o=>o.id===b.dataset.id))};placePop()}
+  pop.innerHTML=`<button type="button" class="x lt" aria-label="Закрыть">✕</button><div class="gh">${E(place(c.m))} · ${c.m.length} ${pl(c.m.length,['объект','объекта','объектов'])}</div><div class="gl">${c.m.map(card).join('')}</div>`;
+  mapw.appendChild(pop);pop.querySelector('.x').onclick=()=>closePop();pop.querySelector('.gl').onclick=e=>{const b=e.target.closest('.wk-card');if(!b)return;const o=ALL.find(o=>o.id===b.dataset.id);if(o.hasV)openViewer(o);else openPop(o)};placePop()}
+// Общее название места группы: «Павлодар» из «Павлодар, север» и «Павлодар, юг», иначе область
+const place=m=>{const n=new Set(m.map(o=>o.name.split(',')[0].trim()));return n.size===1?[...n][0]:new Set(m.map(o=>o.region)).size===1?m[0].region:'Объекты рядом'};
 function placePop(){if(!pop||!popAt||isPhone()){if(pop){pop.style.left='';pop.style.top=''}return}const x=popAt.x*view.s+view.tx,y=popAt.y*view.s+view.ty,W=mapw.clientWidth,H=mapw.clientHeight,ph=pop.offsetHeight||300;
   let l=x+22,t=y-ph/2;if(l+270>W-12)l=x-292;t=Math.max(12,Math.min(H-ph-12,t));pop.style.left=l+'px';pop.style.top=t+'px'}
 function focusObj(o){const b=base();let md=1e9;F.forEach(x=>{if(x!==o){const d=Math.hypot(x.x-o.x,x.y-o.y);if(d>.01)md=Math.min(md,d)}});
