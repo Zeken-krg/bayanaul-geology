@@ -111,13 +111,13 @@ lb.addEventListener('click',e=>{if(lbDragged){lbDragged=false;return}if(e.target
 document.getElementById('lbx').addEventListener('click',e=>{e.stopPropagation();closeLb()});
 addEventListener('keydown',e=>{if(e.key==='Escape')closeLb()});
 
-const steps=[["Заявка","Позвоните или оставьте заявку: расскажите об объекте и задаче."], ["Выезд и смета","Уточняем объём работ, согласуем сроки и стоимость."], ["Полевые работы","Бригада выезжает на участок: бурение, съёмка, отбор проб."], ["Отчёт","Передаём заключение и документы для проектирования и экспертизы."]];
+const steps=[["Заявка","Позвоните или оставьте заявку: расскажите об объекте и задаче."], ["Смета и рабочая программа","Составляем рабочую программу, согласуем объём, сроки и стоимость работ."], ["Полевые работы","Бригада выезжает на участок: бурение, съёмка, отбор проб."], ["Лабораторные работы","Исследуем отобранные пробы грунта, воды и горных пород: определяем их состав и свойства."], ["Отчёт","Выполняем камеральную обработку и передаём окончательный отчёт с документами для дальнейшего проектирования и прохождения экспертизы."]];
 document.getElementById('steps').innerHTML=steps.map((s,i)=>`<div class="step" style="--i:${i}"><div class="n">${i+1}</div><h3>${s[0]}</h3><p>${s[1]}</p></div>`).join('');
 // «Прожектор»: мягкое свечение за курсором; на телефоне подсветка по нажатию. Появление карточек — один раз при прокрутке.
 {const S=document.getElementById('steps');
 S.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;for(const c of S.children){const r=c.getBoundingClientRect();c.style.setProperty('--x',e.clientX-r.left+'px');c.style.setProperty('--y',e.clientY-r.top+'px')}});
 S.addEventListener('click',e=>{const c=e.target.closest('.step');if(c)for(const x of S.children)x.classList.toggle('tap',x===c)});
-if('IntersectionObserver' in window){S.classList.add('rv');const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();S.classList.add('in');setTimeout(()=>S.classList.add('done'),1400)}},{threshold:.2});io.observe(S)}}
+if('IntersectionObserver' in window){S.classList.add('rv');const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();S.classList.add('in');setTimeout(()=>S.classList.add('done'),1600)}},{threshold:.2});io.observe(S)}}
 
 // Появление блоков при прокрутке: заголовки разделов и карточки мягко поднимаются по очереди.
 // Карточки дорисовываются из content/*.json позже, поэтому новые элементы ловим через MutationObserver.
