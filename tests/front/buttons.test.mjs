@@ -168,3 +168,27 @@ test('безопасность: все внешние ссылки открыв�
   for (const a of d.querySelectorAll('a[target=_blank]')) assert.match(a.rel, /noopener/, a.href);
   p.close();
 });
+
+test('просмотр фото техники: колесо и перетаскивание листают, перетаскивание не закрывает', async () => {
+  const p = await openPage({ hash: 'equipment' });
+  const { d, w } = p;
+  await waitFor(() => d.querySelector('#eql .eqp'), { msg: 'карточки техники' });
+  click(d.querySelector('#eql .eqp'));
+  const lb = d.getElementById('lb'), img = d.getElementById('lbi');
+  const fire = (el, t, x) => el.dispatchEvent(new w.MouseEvent(t, { bubbles: true, cancelable: true, clientX: x, clientY: 100 }));
+  const wheel = new w.WheelEvent('wheel', { bubbles: true, cancelable: true, deltaY: 100 });
+  assert.match(img.src, /zil-1/);
+  lb.dispatchEvent(wheel);
+  assert.ok(wheel.defaultPrevented, 'страница под просмотром не прокручивается');
+  assert.match(img.src, /zil-2/);
+  fire(img, 'pointerdown', 300); fire(img, 'pointermove', 200); fire(img, 'pointerup', 200); fire(lb, 'click', 200);
+  assert.match(img.src, /zil-3/);
+  assert.ok(lb.classList.contains('open'), 'после перетаскивания просмотр открыт');
+  fire(img, 'pointerdown', 200); fire(img, 'pointermove', 300); fire(img, 'pointerup', 300); fire(lb, 'click', 300);
+  assert.match(img.src, /zil-2/);
+  fire(lb, 'pointerdown', 10); fire(lb, 'pointerup', 10); fire(lb, 'click', 10);
+  assert.ok(!lb.classList.contains('open'), 'нажатие на фон закрывает');
+  assert.equal(d.documentElement.style.overflow, '');
+  assert.deepEqual(p.errors, []);
+  p.close();
+});
