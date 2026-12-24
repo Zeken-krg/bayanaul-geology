@@ -321,6 +321,8 @@ nav a.on{color:var(--red);background:#fdecec}
 .eqnote{margin:20px 0 0;color:var(--mute);font-size:15px}
 @media(max-width:960px){.eq{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.eq{grid-template-columns:minmax(0,1fr)}.eqt td:last-child{white-space:normal}}
+/* узкие карточки: длинная подпись переносится, чтобы значения не обрезались краем */
+@media(min-width:961px) and (max-width:1240px),(min-width:601px) and (max-width:760px),(max-width:380px){.eqt td:first-child{white-space:normal}}
 /* руководство */
 .team{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:40px}
 .tm{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
