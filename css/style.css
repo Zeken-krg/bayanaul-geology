@@ -1511,10 +1511,10 @@ html:not([data-page=cabinet]) .hero .hbox h1{margin:0;max-width:10ch;color:var(-
 @media(hover:hover) and (pointer:fine){.step:hover::before,.step:hover::after{opacity:1}}
 .step.tap::before,.step.tap::after{opacity:1}
 /* появление по очереди: линия дотягивается до точки, точка загорается, выезжает карточка */
-.steps.rv .tl::before{transform:scaleY(0);transition:transform .5s cubic-bezier(.65,0,.35,1)}
+.steps.rv .tl::before{transform:scaleY(0);transition:transform .22s cubic-bezier(.65,0,.35,1)}
 .steps.rv .tl.go::before{transform:none}
-.steps.rv .dot{opacity:0;transform:scale(0);transition:opacity .2s,transform .6s cubic-bezier(.34,1.56,.64,1)}
-.steps.rv .step{opacity:0;transform:translateX(var(--from));transition:opacity .7s var(--eo) .1s,transform .9s var(--eo) .1s}
+.steps.rv .dot{opacity:0;transform:scale(0);transition:opacity .12s,transform .3s cubic-bezier(.34,1.56,.64,1)}
+.steps.rv .step{opacity:0;transform:translateX(var(--from));transition:opacity .3s var(--eo),transform .4s var(--eo)}
 .steps.rv .tl.in :is(.dot,.step){opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){.step::before,.step::after{transition:none}}
 .wl div{background:#fff;border:0;border-radius:16px;padding:16px 18px}
