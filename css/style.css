@@ -1433,15 +1433,37 @@ html:not([data-page=cabinet]) .bar .btn{min-height:34px;padding:0 16px;font-size
 html:not([data-page=cabinet]) .bar .btn.o{border-color:transparent;background:transparent}
 html:not([data-page=cabinet]) .bar .btn.o:hover{background:rgba(0,0,0,.05)}
 @media(max-width:860px){html:not([data-page=cabinet]) nav{margin:0;background:rgba(251,251,253,.97);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}html:not([data-page=cabinet]) nav a{font-size:17px;padding:12px 8px}html:not([data-page=cabinet]) .menu{border-radius:12px;background:transparent;border-color:rgba(0,0,0,.1)}}
-/* первый экран: заголовок по центру и большое фото */
-.hero{padding:clamp(56px,8vw,96px) max(4vw,16px) 0}
-.hero .wrap{max-width:1232px;display:block;text-align:center}
-.hero .hbox{position:static;max-width:none;padding:0;color:inherit;pointer-events:auto}
-.hkick{margin:0 0 12px;font-size:clamp(17px,1.6vw,21px);font-weight:600;color:var(--ap-red)}
-.hero h1,.hero .hbox h1{margin:0 auto;max-width:14ch;color:var(--ap-ink);text-shadow:none;font-size:clamp(44px,6.6vw,80px);line-height:1.04;font-weight:700;letter-spacing:-.035em}
-.hero .lead,.hero .hbox .lead{margin:20px auto 0;max-width:640px;color:var(--ap-mute);text-shadow:none;font-size:clamp(19px,1.8vw,24px);line-height:1.35}
-.hero .cta,.hero .hbox .cta{display:flex;justify-content:center;align-items:center;gap:14px 28px;margin-top:32px;flex-wrap:wrap}
-.hphoto{display:block;width:100%;height:clamp(360px,46vw,620px);object-fit:cover;border-radius:28px;margin-top:clamp(40px,5vw,56px);background:var(--ap-grey)}
+/* первый экран: рисунок тушью на белом (Баянаул, буровая у озера), слева заголовок */
+.hero{position:relative;overflow:hidden;background:#fff;padding:0;height:clamp(540px,calc(100svh - 60px),1080px)}
+.hart{position:absolute;inset:0}
+.hart img{position:absolute;right:0;top:0;height:100%;width:100%;max-width:none;object-fit:cover;object-position:100% 100%;animation:hin 1.2s var(--eo) both}
+@keyframes hin{from{opacity:0}}
+@media(min-aspect-ratio:3/2) and (min-width:761px){.hart img{width:auto;-webkit-mask:linear-gradient(90deg,transparent,#000 22%);mask:linear-gradient(90deg,transparent,#000 22%)}}
+.hero .hbox{position:relative;left:auto;right:auto;bottom:auto;z-index:2;max-width:none;width:fit-content;padding:clamp(20px,5.5svh,56px) max(4vw,16px) 0;color:inherit;pointer-events:auto}
+html:not([data-page=cabinet]) .hero .hbox h1{margin:0;max-width:10ch;color:var(--ap-ink);text-shadow:none;font-family:"EB Garamond",Georgia,serif;font-weight:500;font-size:clamp(50px,min(6.9vw,12svh),116px);line-height:.94;letter-spacing:-.03em}
+.hero .hbox .lead{margin:clamp(12px,2.4svh,22px) 0 0;max-width:36ch;color:#3a3a3e;text-shadow:none;font-size:clamp(17px,1.4vw,20px);line-height:1.4}
+.hero .hbox .cta{display:flex;align-items:center;gap:10px 26px;margin-top:clamp(14px,2.8svh,26px);flex-wrap:wrap}
+.hero .tlink{padding:10px 0}
+/* алые листья медленно падают с дерева */
+.hleaf{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none}
+.hleaf svg{position:absolute;left:84%;top:26%;width:17px;fill:#e0141d;stroke:#3a0a0c;stroke-width:1;opacity:0;animation:hfall 13s linear infinite}
+.hleaf svg:nth-child(2){left:89%;top:18%;width:14px;animation-delay:-3s;animation-duration:15s}
+.hleaf svg:nth-child(3){left:94%;top:33%;width:20px;animation-delay:-6s;animation-duration:12s}
+.hleaf svg:nth-child(4){left:80%;top:30%;width:13px;animation-delay:-9s;animation-duration:16s}
+.hleaf svg:nth-child(5){left:97%;top:22%;width:16px;animation-delay:-11s;animation-duration:14s}
+@keyframes hfall{0%{opacity:0;transform:none}8%{opacity:1}35%{transform:translate(-4vw,16vh) rotate(110deg)}65%{transform:translate(-8vw,33vh) rotate(180deg) rotateX(50deg)}90%{opacity:1}100%{opacity:0;transform:translate(-15vw,52vh) rotate(320deg)}}
+@media(max-width:760px),(max-aspect-ratio:1/1){
+  .hero{height:auto;display:flex;flex-direction:column}
+  html:not([data-page=cabinet]) .hero .hbox{order:1;width:auto;padding:18px max(4vw,16px) 0}
+  html:not([data-page=cabinet]) .hero .hbox h1{font-size:clamp(46px,14.8vw,100px)}
+  .hero .hbox .cta{gap:8px 20px}
+  .hero .hbox .cta .btn{width:auto;flex:none;padding:0 20px}
+  .hart{order:2;position:relative;inset:auto;margin-top:4px}
+  .hart img{position:static;display:block;height:auto;aspect-ratio:780/912;width:min(100%,56svh);margin-left:auto}
+  .hleaf{top:42%}
+}
+@media(min-width:600px) and (max-width:760px),(min-width:600px) and (max-aspect-ratio:1/1){.hart img{-webkit-mask:linear-gradient(90deg,transparent,#000 16%);mask:linear-gradient(90deg,transparent,#000 16%)}}
+@media(prefers-reduced-motion:reduce){.hart img{animation:none}.hleaf{display:none}}
 /* услуги: серые плитки с фото */
 #services{background:var(--ap-bg)}
 .cards{gap:20px;margin-top:clamp(40px,5vw,64px)}
@@ -1714,15 +1736,6 @@ html:not([data-page=cabinet]) ::selection{background:var(--ap-red);color:#fff}
 /* появление блоков при прокрутке: классы ставит js/app.js и снимает после анимации */
 .rvx{opacity:0;transform:translateY(26px);transition:opacity .8s var(--eo),transform .8s var(--eo)!important;transition-delay:calc(var(--ri,0)*90ms)!important}
 .rvx.in{opacity:1;transform:none}
-/* первый экран: фото медленно «наезжает», под «под землёй» рисуется красная линия */
-.hpw{position:relative;overflow:hidden;border-radius:28px;margin-top:clamp(40px,5vw,56px);background:var(--ap-grey);isolation:isolate}
-.hpw .hphoto{margin-top:0;border-radius:0;transform-origin:50% 60%;animation:hkb 18s cubic-bezier(.2,.6,.3,1) both}
-@keyframes hkb{from{transform:scale(1.1)}to{transform:none}}
-.hmark{position:relative;white-space:nowrap}
-.hmark svg{position:absolute;left:-1%;bottom:-.1em;width:102%;height:.28em;overflow:visible;pointer-events:none}
-.hmark path{fill:none;stroke:var(--ap-red);stroke-width:5;stroke-linecap:round;vector-effect:non-scaling-stroke;stroke-dasharray:1;stroke-dashoffset:1;animation:hdraw 1s .65s var(--eo) forwards}
-@keyframes hdraw{to{stroke-dashoffset:0}}
-@media(max-width:600px){.hmark path{stroke-width:4}}
 /* «Выезжаем»: изолинии, как на геологической карте */
 .strip{position:relative;overflow:hidden}
 .strip::before{display:block;content:"";position:absolute;inset:0;background:url(../media/topo.svg) center/cover no-repeat;opacity:.75;pointer-events:none}
@@ -1763,7 +1776,6 @@ html:not([data-page=cabinet]) header.sc{box-shadow:0 6px 24px rgba(0,0,0,.06)}
 #works .wk-eb{margin:0 auto 8px}
 @media(prefers-reduced-motion:reduce){
   .rvx{opacity:1;transform:none;transition:none!important}
-  .hpw .hphoto,.hmark path{animation:none}.hmark path{stroke-dashoffset:0}
   html:not([data-page=cabinet]) header::after{display:none}
   #cards .card,#cards .card::after,#cards .cimg img{transition:none}#cards .card:hover{transform:none}
 }
