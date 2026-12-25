@@ -121,7 +121,7 @@ S.addEventListener('click',e=>{const c=e.target.closest('.step');if(c)for(const 
 if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
   S.classList.add('rv');let shown=0,want=0,busy=false;
   const next=()=>{if(shown>=want){busy=false;return}busy=true;const i=shown++;if(i)T[i-1].classList.add('go');
-    setTimeout(()=>{T[i].classList.add('in');setTimeout(next,300)},i?420:0)};
+    setTimeout(()=>{T[i].classList.add('in');setTimeout(next,80)},i?160:0)};
   const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){want=Math.max(want,T.indexOf(e.target)+1);io.unobserve(e.target)}if(!busy)next()},{rootMargin:'0px 0px -15% 0px',threshold:.2});
   T.forEach(t=>io.observe(t))}}
 
