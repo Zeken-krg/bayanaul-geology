@@ -1730,7 +1730,7 @@ html:not([data-page=cabinet]) header.sc{box-shadow:0 6px 24px rgba(0,0,0,.06)}
 /* карточки услуг откликаются, как карточки техники */
 #cards .card{position:relative;transition:transform .45s var(--eo),box-shadow .45s var(--eo)}
 #cards .card h3{transition:color .3s var(--eo)}
-#cards .cimg img{transition:transform .8s var(--eo)}
+#cards .cimg img{transition:transform .8s var(--eo),filter .4s var(--eo)}
 #cards .card::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--ap-red);transform:scaleX(0);transform-origin:0 50%;transition:transform .5s var(--eo);pointer-events:none}
 @media(hover:hover) and (pointer:fine){
   #cards .card:hover{transform:translateY(-6px);box-shadow:0 22px 48px rgb(20 25 30/.12)}
@@ -1823,3 +1823,6 @@ html[data-page=cabinet] .logo img{height:28px}
   .eqb>*{align-self:start}
   .eqb>h3{grid-row:1}.eqb>.eqthumbs{grid-row:2;margin-top:12px}.eqb>p{grid-row:3;margin-top:14px}.eqb>.eqt{grid-row:4;margin-top:14px}.eqb>.btn{grid-row:5;margin-top:14px;justify-self:start}
 }}
+/* фото услуг: приглушённый цвет рядом с рисунком тушью; при наведении мыши цвет возвращается */
+.cimg img{filter:saturate(.45) contrast(1.04)}
+@media(hover:hover) and (pointer:fine){.card:hover .cimg img{filter:none}}
