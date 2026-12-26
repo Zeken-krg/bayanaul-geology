@@ -45,6 +45,11 @@
           "type": "video",
           "src": "media/objects/aktobe-1.mp4",
           "poster": "media/objects/aktobe-1-poster.jpg"
+        },
+        {
+          "type": "video",
+          "src": "media/objects/aktobe-2.mp4",
+          "poster": "media/objects/aktobe-2-poster.jpg"
         }
       ]
     },
@@ -172,6 +177,11 @@
       "date": "2025-11",
       "text": "Геологический резерв, участок 20,23 га, 6 скважин глубиной 4 м.",
       "media": [
+        {
+          "type": "video",
+          "src": "media/objects/gr-karaegin-1.mp4",
+          "poster": "media/objects/gr-karaegin-1-poster.jpg"
+        },
         {
           "type": "image",
           "src": "media/objects/gr-karaegin-1.webp"
