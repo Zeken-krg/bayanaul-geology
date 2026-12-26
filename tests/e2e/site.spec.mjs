@@ -102,7 +102,7 @@ test('карта 2ГИС: плитки реально загружаются (CS
   const tiles = []; const csp = [];
   page.on('response', (r) => { if (/maps\.2gis\.com\/tiles/.test(r.url())) tiles.push(r.status()); });
   page.on('console', (m) => { if (/Content Security Policy/i.test(m.text())) csp.push(m.text()); });
-  const problems = await open(page, '', { net: true });
+  const problems = await open(page, 'request', { net: true });
   await page.locator('#lmap').scrollIntoViewIfNeeded();
   await expect.poll(() => page.locator('#lmap img.leaflet-tile-loaded').count(), { timeout: 15000, message: 'ни одна плитка не загрузилась' }).toBeGreaterThan(0);
   expect(tiles.length).toBeGreaterThan(0);
@@ -118,7 +118,7 @@ test('карта 2ГИС: плитки реально загружаются (CS
 });
 
 test('карта 2ГИС: если плитки недоступны, страница не ломается', async ({ page }) => {
-  const problems = await open(page);
+  const problems = await open(page, 'request');
   await page.locator('#lmap').scrollIntoViewIfNeeded(); // карта создаётся лениво, когда приближается к экрану
   await expect(page.locator('#lmap .leaflet-marker-icon')).toBeVisible();
   expect(problems).toEqual([]);

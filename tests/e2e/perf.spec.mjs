@@ -12,6 +12,8 @@ test('главная без сессии: Leaflet и Supabase не грузят�
   await page.waitForTimeout(800);
   expect(urls.some((u) => u.includes('vendor/supabase.js')), 'Supabase загружен для анонимного посетителя').toBe(false);
   expect(urls.some((u) => u.includes('vendor/leaflet/leaflet.js')), 'Leaflet загружен до прокрутки к карте').toBe(false);
+  await page.evaluate(() => { location.hash = 'map'; }); // карта офиса — в «Контактах», #map открывает их и прокручивает к ней
+  await expect(page.locator('#request')).toBeVisible();
   await page.locator('#lmap').scrollIntoViewIfNeeded();
   await expect.poll(() => urls.some((u) => u.includes('vendor/leaflet/leaflet.js'))).toBe(true);
   await expect(page.locator('#lmap .leaflet-marker-icon')).toBeVisible();
@@ -66,16 +68,16 @@ test('карта Казахстана: контуры на месте после
 
 test.describe('фон полосы на главной', () => {
   test.use({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
-  test('телефон с обычной плотностью: грузится лёгкий camp-800, а не полноразмерный camp.webp', async ({ page }) => {
+  test('телефон с обычной плотностью: узор линий topo.svg на месте, тяжёлые фото camp не грузятся', async ({ page }) => {
     const urls = track(page);
     await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
     await page.goto('/');
     await page.waitForSelector('#cards .card', { state: 'attached' });
     await page.waitForTimeout(1500);
-    expect(urls.some((u) => u.endsWith('media/camp.webp')), 'полноразмерный camp.webp загружен на телефоне').toBe(false);
-    expect(urls.some((u) => u.endsWith('media/camp-800.webp'))).toBe(true);
-    const bg = await page.locator('.strip').evaluate((e) => getComputedStyle(e).backgroundImage);
-    expect(bg).toMatch(/camp/); // фон на месте
+    expect(urls.some((u) => /media\/camp/.test(u)), 'фото camp загружено на телефоне').toBe(false);
+    expect(urls.some((u) => u.endsWith('media/topo.svg'))).toBe(true);
+    const bg = await page.locator('.strip').evaluate((e) => getComputedStyle(e, '::before').backgroundImage);
+    expect(bg).toMatch(/topo/); // фон на месте
   });
 });
 
@@ -87,8 +89,9 @@ test('шрифты свои: нет запросов к Google, Jost и EB Garam
   await page.goto('/');
   await page.waitForSelector('#cards .card', { state: 'attached' });
   await page.evaluate(() => document.fonts.ready);
+  await page.evaluate(() => { location.hash = 'cabinet'; }); // Jost — шрифт кабинета, на открытых страницах его нет
+  await expect.poll(() => fonts.some((f) => f.startsWith('jost-cyrillic')), { message: 'Jost (кириллица) не загрузился' }).toBe(true);
   expect(external.filter((u) => /google|gstatic/.test(u)), 'запросы к Google').toEqual([]);
-  expect(fonts.some((f) => f.startsWith('jost-cyrillic')), 'Jost (кириллица) не загрузился: ' + fonts.join(',')).toBe(true);
   expect(fonts.some((f) => f.startsWith('eb-garamond-cyrillic')), 'EB Garamond (кириллица) не загрузился').toBe(true);
   const ok = await page.evaluate(() => ['400 16px Jost', '500 32px "EB Garamond"'].map((f) => document.fonts.check(f, 'Привет')));
   expect(ok).toEqual([true, true]);
