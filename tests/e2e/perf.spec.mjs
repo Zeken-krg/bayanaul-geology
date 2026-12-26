@@ -89,8 +89,8 @@ test('шрифты свои: нет запросов к Google, Jost и EB Garam
   await page.goto('/');
   await page.waitForSelector('#cards .card', { state: 'attached' });
   await page.evaluate(() => document.fonts.ready);
-  await page.evaluate(() => { location.hash = 'cabinet'; }); // Jost — шрифт кабинета, на открытых страницах его нет
-  await expect.poll(() => fonts.some((f) => f.startsWith('jost-cyrillic')), { message: 'Jost (кириллица) не загрузился' }).toBe(true);
+  await page.evaluate(() => document.fonts.load('400 16px Jost', 'Привет')); // Jost нужен только внутри кабинета, поэтому просим его явно
+  expect(fonts.some((f) => f.startsWith('jost-cyrillic')), 'Jost (кириллица) не загрузился').toBe(true);
   expect(external.filter((u) => /google|gstatic/.test(u)), 'запросы к Google').toEqual([]);
   expect(fonts.some((f) => f.startsWith('eb-garamond-cyrillic')), 'EB Garamond (кириллица) не загрузился').toBe(true);
   const ok = await page.evaluate(() => ['400 16px Jost', '500 32px "EB Garamond"'].map((f) => document.fonts.check(f, 'Привет')));
