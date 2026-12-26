@@ -7,7 +7,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[data-soon]');i
   const ua=navigator.userAgent,isAnd=/Android/i.test(ua);
   const web='https://2gis.kz/karaganda/geo/11822584677072527/73.160842,49.795671';
   const intent=u=>'intent://'+u.replace('https://','')+'#Intent;scheme=https;package=ru.dublgis.dgismobile;S.browser_fallback_url='+encodeURIComponent(u)+';end';
-  if(isAnd){document.getElementById('go2gis').href=intent(web);}
+  if(isAnd){document.getElementById('go2gis').href=intent(web);const f=document.querySelector('.fmap');if(f)f.href=intent(web)}
   const initMap=()=>{if(!window.L)return;try{
     const P=[49.795671,73.160842];
     const m=L.map('lmap',{scrollWheelZoom:false,dragging:!L.Browser.mobile,tap:false,zoomControl:false,attributionControl:true}).setView(P,16);
@@ -52,8 +52,9 @@ const sel=document.getElementById('f-svc');
   const route=()=>{
     const h=decodeURIComponent(location.hash.slice(1));
     const lic=h==='license'||h==='awards'; /* старые ссылки #awards ведут к лицензии */
-    const page=PAGES.includes(h)?h:lic?'services':(h==='docs'||h==='admin'?'cabinet':(h===''||h==='top'?'home':null));
-    if(!page)return; /* например #map — просто прокрутка */
+    const map=h==='map'; /* карта офиса живёт в «Контактах» */
+    const page=PAGES.includes(h)?h:lic?'services':map?'request':(h==='docs'||h==='admin'?'cabinet':(h===''||h==='top'?'home':null));
+    if(!page)return; /* незнакомый якорь — просто прокрутка */
     secs.forEach(x=>x.classList.toggle('off',!x.dataset.pg.split(' ').includes(page)));
     links.forEach(a=>a.classList.toggle('on',a.dataset.nav===page));
     document.documentElement.dataset.page=page;
@@ -62,7 +63,7 @@ const sel=document.getElementById('f-svc');
     const mb=document.querySelector('.mbar');if(mb)mb.hidden=page==='cabinet'
     scrollTo({top:0,behavior:'instant'});
     if(page!=='home'){const t=document.getElementById(page);if(t)t.classList.remove('off')}
-    if(lic){const l=document.getElementById('license');if(l)l.scrollIntoView({behavior:'instant'})}
+    if(lic||map){const l=document.getElementById(lic?'license':'map');if(l)l.scrollIntoView({behavior:'instant'})}
   };
   addEventListener('hashchange',route);route();
 }
