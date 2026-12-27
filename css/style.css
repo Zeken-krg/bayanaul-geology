@@ -1427,7 +1427,7 @@ html:not([data-page=cabinet]) .bar .btn.o:hover{background:rgba(0,0,0,.05)}
 .hart{position:absolute;inset:0}
 .hart img{position:absolute;right:0;top:0;height:100%;width:100%;max-width:none;object-fit:cover;object-position:100% 100%;animation:hin 1.2s var(--eo) both}
 @keyframes hin{from{opacity:0}}
-@media(min-aspect-ratio:3/2) and (min-width:761px){.hart img{width:auto;-webkit-mask:linear-gradient(90deg,transparent,#000 22%);mask:linear-gradient(90deg,transparent,#000 22%)}}
+@media(min-aspect-ratio:1/1) and (min-width:761px){.hart img{top:auto;bottom:0;height:92%;width:auto;-webkit-mask:linear-gradient(90deg,transparent,#000 22%);mask:linear-gradient(90deg,transparent,#000 22%)}}
 .hero .hbox{position:relative;left:auto;right:auto;bottom:auto;z-index:2;max-width:none;width:fit-content;padding:clamp(20px,5.5svh,56px) max(4vw,16px) 0;color:inherit;pointer-events:auto}
 html:not([data-page=cabinet]) .hero .hbox h1{margin:0;max-width:10ch;color:var(--ap-ink);text-shadow:none;font-family:"EB Garamond",Georgia,serif;font-weight:500;font-size:clamp(50px,min(6.9vw,12svh),116px);line-height:.94;letter-spacing:-.03em}
 .hero .hbox .lead{margin:clamp(12px,2.4svh,22px) 0 0;max-width:36ch;color:#3a3a3e;text-shadow:none;font-size:clamp(17px,1.4vw,20px);line-height:1.4}
