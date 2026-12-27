@@ -1427,7 +1427,7 @@ html:not([data-page=cabinet]) .bar .btn.o:hover{background:rgba(0,0,0,.05)}
 .hart{position:absolute;inset:0}
 .hart img{position:absolute;right:0;top:0;height:100%;width:100%;max-width:none;object-fit:cover;object-position:100% 100%;animation:hin 1.2s var(--eo) both}
 @keyframes hin{from{opacity:0}}
-@media(min-aspect-ratio:3/2) and (min-width:761px){.hart img{width:auto;-webkit-mask:linear-gradient(90deg,transparent,#000 22%);mask:linear-gradient(90deg,transparent,#000 22%)}}
+@media(min-aspect-ratio:1/1) and (min-width:761px){.hart img{top:auto;bottom:0;height:92%;width:auto;-webkit-mask:linear-gradient(90deg,transparent,#000 22%);mask:linear-gradient(90deg,transparent,#000 22%)}}
 .hero .hbox{position:relative;left:auto;right:auto;bottom:auto;z-index:2;max-width:none;width:fit-content;padding:clamp(20px,5.5svh,56px) max(4vw,16px) 0;color:inherit;pointer-events:auto}
 html:not([data-page=cabinet]) .hero .hbox h1{margin:0;max-width:10ch;color:var(--ap-ink);text-shadow:none;font-family:"EB Garamond",Georgia,serif;font-weight:500;font-size:clamp(50px,min(6.9vw,12svh),116px);line-height:.94;letter-spacing:-.03em}
 .hero .hbox .lead{margin:clamp(12px,2.4svh,22px) 0 0;max-width:36ch;color:#3a3a3e;text-shadow:none;font-size:clamp(17px,1.4vw,20px);line-height:1.4}
@@ -1435,12 +1435,12 @@ html:not([data-page=cabinet]) .hero .hbox h1{margin:0;max-width:10ch;color:var(-
 .hero .tlink{padding:10px 0}
 /* алые листья медленно падают с дерева */
 .hleaf{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none}
-.hleaf svg{position:absolute;left:84%;top:26%;width:17px;fill:#e0141d;stroke:#3a0a0c;stroke-width:1;opacity:0;animation:hfall 13s linear infinite}
-.hleaf svg:nth-child(2){left:89%;top:18%;width:14px;animation-delay:-3s;animation-duration:15s}
-.hleaf svg:nth-child(3){left:94%;top:33%;width:20px;animation-delay:-6s;animation-duration:12s}
-.hleaf svg:nth-child(4){left:80%;top:30%;width:13px;animation-delay:-9s;animation-duration:16s}
+.hleaf svg{position:absolute;left:94%;top:30%;width:17px;fill:#e0141d;stroke:#3a0a0c;stroke-width:1;opacity:0;animation:hfall 13s linear infinite}
+.hleaf svg:nth-child(2){left:96%;top:24%;width:14px;animation-delay:-3s;animation-duration:15s}
+.hleaf svg:nth-child(3){left:97%;top:40%;width:20px;animation-delay:-6s;animation-duration:12s}
+.hleaf svg:nth-child(4){left:93%;top:44%;width:13px;animation-delay:-9s;animation-duration:16s}
 .hleaf svg:nth-child(5){left:97%;top:22%;width:16px;animation-delay:-11s;animation-duration:14s}
-@keyframes hfall{0%{opacity:0;transform:none}8%{opacity:1}35%{transform:translate(-4vw,16vh) rotate(110deg)}65%{transform:translate(-8vw,33vh) rotate(180deg) rotateX(50deg)}90%{opacity:1}100%{opacity:0;transform:translate(-15vw,52vh) rotate(320deg)}}
+@keyframes hfall{0%{opacity:0;transform:none}8%{opacity:1}35%{transform:translate(-1vw,16vh) rotate(110deg)}65%{transform:translate(-2.5vw,33vh) rotate(180deg) rotateX(50deg)}90%{opacity:1}100%{opacity:0;transform:translate(-4vw,52vh) rotate(320deg)}}
 @media(max-width:760px),(max-aspect-ratio:1/1){
   .hero{height:auto;display:flex;flex-direction:column}
   html:not([data-page=cabinet]) .hero .hbox{order:1;width:auto;padding:18px max(4vw,16px) 0}
@@ -1448,7 +1448,7 @@ html:not([data-page=cabinet]) .hero .hbox h1{margin:0;max-width:10ch;color:var(-
   .hero .hbox .cta{gap:8px 20px}
   .hero .hbox .cta .btn{width:auto;flex:none;padding:0 20px}
   .hart{order:2;position:relative;inset:auto;margin-top:4px}
-  .hart img{position:static;display:block;height:auto;aspect-ratio:780/912;width:min(100%,56svh);margin-left:auto}
+  .hart img{position:static;display:block;height:auto;aspect-ratio:1060/1024;width:min(100%,64svh);margin-left:auto}
   .hleaf{top:42%}
 }
 @media(min-width:600px) and (max-width:760px),(min-width:600px) and (max-aspect-ratio:1/1){.hart img{-webkit-mask:linear-gradient(90deg,transparent,#000 16%);mask:linear-gradient(90deg,transparent,#000 16%)}}
@@ -1469,12 +1469,12 @@ html:not([data-page=cabinet]) .hero .hbox h1{margin:0;max-width:10ch;color:var(-
 .card li::before{border-radius:50%;background:var(--ap-red)}
 @media(prefers-reduced-motion:reduce){.cimg img{transition:none}.card:hover{transform:none}}
 /* «Выезжаем»: чёрный блок с фото */
-.strip{display:block;min-height:0;background:#000;background-image:none;color:#f5f5f7;text-align:center;padding:clamp(80px,10vw,120px) max(4vw,16px)}
+.strip{display:block;min-height:0;background:#fff;color:var(--ap-ink);text-align:center;padding:clamp(56px,6vw,96px) 0 0}
 .strip::before{display:none}
-.strip .wrap{padding:0;max-width:1080px}
-.strip h2{max-width:none;color:#f5f5f7!important}
-.strip p{color:#a1a1a6;margin:16px auto 0;font-size:clamp(17px,1.6vw,21px);max-width:640px}
-.strip .tlink{color:#ff6961;display:inline-block;margin-top:10px;padding:10px 0}
+.strip .wrap{z-index:1;padding:0 max(4vw,16px);max-width:1080px}
+.strip h2{max-width:none}
+.strip p{color:var(--ap-mute);margin:16px auto 0;font-size:clamp(17px,1.6vw,21px);max-width:640px}
+.strip .tlink{display:inline-block;margin-top:10px;padding:10px 0}
 /* этапы и заказчики */
 /* Этапы: линия времени. Отрезок линии (.tl::before) идёт от своей точки к следующей; классы .go и .in по очереди ставит js/app.js */
 #process{background:#0b0b0d;overflow:clip}
@@ -1717,9 +1717,11 @@ html:not([data-page=cabinet]) ::selection{background:var(--ap-red);color:#fff}
 /* появление блоков при прокрутке: классы ставит js/app.js и снимает после анимации */
 .rvx{opacity:0;transform:translateY(26px);transition:opacity .8s var(--eo),transform .8s var(--eo)!important;transition-delay:calc(var(--ri,0)*90ms)!important}
 .rvx.in{opacity:1;transform:none}
-/* «Выезжаем»: изолинии, как на геологической карте */
+/* «Выезжаем»: рисунок тушью под текстом; пустое небо рисунка заходит под текст */
 .strip{position:relative;overflow:hidden}
-.strip::before{display:block;content:"";position:absolute;inset:0;background:url(../media/topo.svg) center/cover no-repeat;opacity:.75;pointer-events:none}
+.sart{display:block;margin-top:-9vw;pointer-events:none}
+.sart img{display:block;width:100%;height:auto}
+@media(max-width:760px){.sart{margin-top:-4vw}}
 /* шапка: тень при прокрутке и тонкая красная полоса «сколько прочитано» */
 html:not([data-page=cabinet]) header{transition:box-shadow .3s var(--eo)}
 html:not([data-page=cabinet]) header.sc{box-shadow:0 6px 24px rgba(0,0,0,.06)}
