@@ -75,26 +75,11 @@ test.describe('фон полосы на главной', () => {
     await page.waitForSelector('#cards .card', { state: 'attached' });
     await page.waitForTimeout(1500);
     expect(urls.some((u) => /media\/camp/.test(u)), 'фото camp загружено на телефоне').toBe(false);
-    const art = page.locator('.strip .sart picture img');
+    const art = page.locator('.strip .sart img');
     await art.scrollIntoViewIfNeeded();
-    await expect.poll(() => art.evaluate((i) => i.complete && i.naturalWidth > 200 && /step-fon-m\.webp$/.test(i.currentSrc))).toBe(true);
-    expect(urls.some((u) => /media\/step-fon-\d/.test(u)), 'большой рисунок загружен на телефоне').toBe(false);
+    await expect.poll(() => art.evaluate((i) => i.complete && i.naturalWidth > 200 && /step-m\.webp$/.test(i.currentSrc))).toBe(true);
+    expect(urls.some((u) => /media\/step-\d/.test(u)), 'большой рисунок загружен на телефоне').toBe(false);
   });
-});
-
-test('«Выезжаем»: машина едет, когда рисунок виден, и стоит на месте при отключённых анимациях', async ({ page }) => {
-  await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
-  await page.goto('/');
-  const art = page.locator('#sart');
-  await expect(art).toHaveClass(/wait/);
-  await art.scrollIntoViewIfNeeded();
-  await expect(art).toHaveClass(/go/);
-  expect(await page.evaluate(() => document.getAnimations().some((a) => a.animationName === 'sart-drvgo'))).toBe(true);
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.reload();
-  await art.scrollIntoViewIfNeeded();
-  await expect(art).not.toHaveClass(/wait|go/);
-  await expect(page.locator('#sart .sart-ural').first()).toBeVisible();
 });
 
 test('шрифты свои: нет запросов к Google, Jost и EB Garamond применяются из media/fonts', async ({ page }) => {

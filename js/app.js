@@ -126,14 +126,6 @@ if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduc
   const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){want=Math.max(want,T.indexOf(e.target)+1);io.unobserve(e.target)}if(!busy)next()},{rootMargin:'0px 0px -15% 0px',threshold:.2});
   T.forEach(t=>io.observe(t))}}
 
-// «Выезжаем»: буровая едет по дороге, когда рисунок виден, и снова, если к нему вернулись.
-{const A=document.getElementById('sart');if(A&&'IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-  A.classList.add('wait');
-  A.addEventListener('animationend',e=>{if(e.animationName==='sart-drvgo')A.classList.add('stop')});
-  new IntersectionObserver(es=>{const e=es[es.length-1];
-    if(!e.isIntersecting){A.classList.remove('go','stop');A.classList.add('wait')}
-    else if(e.intersectionRatio>=.35){A.classList.remove('wait');A.classList.add('go')}},{threshold:[0,.35]}).observe(A)}}
-
 // Появление блоков при прокрутке: заголовки разделов и карточки мягко поднимаются по очереди.
 // Карточки дорисовываются из content/*.json позже, поэтому новые элементы ловим через MutationObserver.
 // После анимации классы снимаются, чтобы не мешать ховерам. Тень шапки при прокрутке.
