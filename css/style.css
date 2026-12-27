@@ -1773,6 +1773,12 @@ html:not([data-page=cabinet]) :is(h1,h2):not(.sr){font-family:"EB Garamond",Geor
 html:not([data-page=cabinet]) h2:not(.sr){font-size:clamp(38px,5vw,66px);line-height:1.02}
 /* первый экран: текст по той же левой линии, что и остальные блоки */
 @media(min-width:761px) and (min-aspect-ratio:1/1){.hero .hbox{margin-left:max(0px,calc((100% - 1080px)/2 - 4vw))}}
+/* широкий экран: текст ближе к середине, рисунок проявляется правее текста и к бамперу машины (--hb) виден полностью */
+@media(min-width:1200px) and (min-aspect-ratio:3/2){
+  .hero .hbox{padding-top:clamp(56px,15svh,190px)}
+  .hart{--hx:max(4vw,calc(50% - 540px));--hb:calc(100% - min(87.2svh - 52px,941px));-webkit-mask:linear-gradient(90deg,transparent calc(var(--hx) + 380px),#000 min(var(--hx) + 600px,var(--hb)));mask:linear-gradient(90deg,transparent calc(var(--hx) + 380px),#000 min(var(--hx) + 600px,var(--hb)))}
+  .hart img{-webkit-mask:none;mask:none}
+}
 #news,#team{background:#fff}
 /* карта офиса в «Контактах» */
 #map{padding-top:0}
