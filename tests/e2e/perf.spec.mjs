@@ -68,16 +68,17 @@ test('карта Казахстана: контуры на месте после
 
 test.describe('фон полосы на главной', () => {
   test.use({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
-  test('телефон с обычной плотностью: узор линий topo.svg на месте, тяжёлые фото camp не грузятся', async ({ page }) => {
+  test('телефон с обычной плотностью: рисунок степи грузится в версии для телефона, тяжёлые фото camp не грузятся', async ({ page }) => {
     const urls = track(page);
     await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
     await page.goto('/');
     await page.waitForSelector('#cards .card', { state: 'attached' });
     await page.waitForTimeout(1500);
     expect(urls.some((u) => /media\/camp/.test(u)), 'фото camp загружено на телефоне').toBe(false);
-    expect(urls.some((u) => u.endsWith('media/topo.svg'))).toBe(true);
-    const bg = await page.locator('.strip').evaluate((e) => getComputedStyle(e, '::before').backgroundImage);
-    expect(bg).toMatch(/topo/); // фон на месте
+    const art = page.locator('.strip .sart img');
+    await art.scrollIntoViewIfNeeded();
+    await expect.poll(() => art.evaluate((i) => i.complete && i.naturalWidth > 200 && /step-m\.webp$/.test(i.currentSrc))).toBe(true);
+    expect(urls.some((u) => /media\/step-\d/.test(u)), 'большой рисунок загружен на телефоне').toBe(false);
   });
 });
 
