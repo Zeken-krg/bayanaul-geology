@@ -1719,9 +1719,41 @@ html:not([data-page=cabinet]) ::selection{background:var(--ap-red);color:#fff}
 .rvx.in{opacity:1;transform:none}
 /* «Выезжаем»: рисунок тушью под текстом; пустое небо рисунка заходит под текст */
 .strip{position:relative;overflow:hidden}
-.sart{display:block;margin-top:-9vw;pointer-events:none}
-.sart img{display:block;width:100%;height:auto}
-@media(max-width:760px){.sart{margin-top:-4vw}}
+.sart{position:relative;overflow:hidden;margin-top:-9vw;pointer-events:none}
+.sart picture img{display:block;width:100%;height:auto}
+/* Машина на рисунке: едет справа по дороге и останавливается. Путь 750 из 1920 единиц рисунка,
+   колесо радиусом 33 единицы за это время проходит 1290 градусов, поэтому не проскальзывает. */
+.sart-drv{--t:11s;--e:cubic-bezier(.3,.45,.4,1);--x:229%;--y:-19%;--a:1290deg;position:absolute;left:60.94%;top:39.5%;width:17.08%;aspect-ratio:3/2;transform-origin:42% 90%}
+/* .sart-pw: пыль, к остановке оседает */
+.sart-drvb,.sart-pw,.sart-ural{position:absolute;inset:0;width:100%;height:100%}
+.sart-ural.sart-sh{opacity:0}
+.sart-kol{position:absolute;aspect-ratio:1;transform:translate(-50%,-50%) scaleX(var(--k))}
+.sart-kol img{display:block;width:100%;height:100%}
+.sart-k1{left:42.12%;top:76.27%;width:16.28%;--k:.608}
+.sart-k2{left:78.7%;top:68.95%;width:12.5%;--k:.583}
+.sart-k3{left:88.1%;top:66.7%;width:10.94%;--k:.571}
+.sart-pyl{position:absolute;height:auto;opacity:.5;transform-origin:0 100%;rotate:-5deg}
+.sart-p1,.sart-p2{left:84%;bottom:15%;width:92%}
+.sart-p2{opacity:0}
+.sart-p3{left:43%;bottom:5%;width:36%;opacity:.35}
+.sart.wait .sart-drv{visibility:hidden}
+.sart.go .sart-drv{animation:sart-drvgo var(--t) var(--e) both}
+.sart.go .sart-drvb{animation:sart-drvb .62s ease-in-out infinite alternate}
+.sart.go .sart-kol img{animation:sart-kol var(--t) var(--e) both}
+.sart.go .sart-sh{animation:sart-shn var(--t) linear both}
+.sart.go .sart-pw{animation:sart-pw var(--t) linear both}
+.sart.go .sart-p1{animation:sart-pyl 2.6s linear infinite}
+.sart.go .sart-p2{animation:sart-pyl 2.6s linear -1.3s infinite}
+.sart.go .sart-p3{animation:sart-pyl 1.7s linear infinite}
+.sart.stop :is(.sart-drvb,.sart-pyl){animation:none!important}
+@keyframes sart-drvgo{from{transform:translate(var(--x),var(--y)) scale(.86)}}
+@keyframes sart-drvb{from{transform:translateY(-.35%) rotate(-.22deg)}to{transform:translateY(.35%) rotate(.22deg)}}
+@keyframes sart-kol{from{transform:rotate(var(--a))}}
+@keyframes sart-shn{0%,72%{opacity:.7}92%,to{opacity:0}}
+@keyframes sart-pyl{0%{transform:translateX(-4%) scale(.6);opacity:0}20%{opacity:1}65%{opacity:.8}to{transform:translateX(26%) scale(1.2);opacity:0}}
+@keyframes sart-pw{0%,70%{opacity:1}to{opacity:0}}
+@media(max-width:760px){.sart{margin-top:-4vw}.sart-drv{left:24.3%;top:12%;width:46.86%;--x:166%;--y:-14%;--a:935deg;--t:9s}}
+@media(prefers-reduced-motion:reduce){.sart.go *{animation:none!important}}
 /* шапка: тень при прокрутке и тонкая красная полоса «сколько прочитано» */
 html:not([data-page=cabinet]) header{transition:box-shadow .3s var(--eo)}
 html:not([data-page=cabinet]) header.sc{box-shadow:0 6px 24px rgba(0,0,0,.06)}
