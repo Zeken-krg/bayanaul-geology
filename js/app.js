@@ -262,4 +262,15 @@ document.getElementById('yr').textContent='© '+new Date().getFullYear()+' Bayan
   window.bgSyncAuth=sync;sync();addEventListener('storage',sync);
 })();
 
+/* футер: видео бригады грузится, когда футер рядом, и стоит на паузе, пока его не видно; без видео остаётся рисунок */
+{const f=document.querySelector('.fart');
+if(f&&'IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!(navigator.connection&&navigator.connection.saveData)){
+  let v=null;
+  new IntersectionObserver(es=>{const on=es[es.length-1].isIntersecting;
+    if(on&&!v){v=document.createElement('video');v.muted=true;v.loop=true;v.autoplay=true;v.playsInline=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.setAttribute('aria-hidden','true');v.tabIndex=-1;
+      v.addEventListener('playing',()=>v.classList.add('on'),{once:true});
+      v.src=matchMedia('(max-width:760px)').matches?'media/futer-video-m.mp4':'media/futer-video.mp4';f.appendChild(v)}
+    else if(v){if(on){const p=v.play();if(p)p.catch(()=>{})}else v.pause()}
+  },{rootMargin:'200px'}).observe(f)}}
+
 try{if(localStorage.getItem('bg_dark')==='1')document.documentElement.classList.add('cab-dark')}catch(e){}
