@@ -68,17 +68,16 @@ test('карта Казахстана: контуры на месте после
 
 test.describe('фон полосы на главной', () => {
   test.use({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
-  test('телефон с обычной плотностью: степь с буровой грузится в версии для телефона, тяжёлые фото camp не грузятся', async ({ page }) => {
+  test('телефон: полоса «Выезжаем в любую точку» на белом фоне, картинки в ней и в подвале не грузятся', async ({ page }) => {
     const urls = track(page);
     await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
     await page.goto('/');
     await page.waitForSelector('#cards .card', { state: 'attached' });
-    await page.waitForTimeout(1500);
-    expect(urls.some((u) => /media\/camp/.test(u)), 'фото camp загружено на телефоне').toBe(false);
-    const art = page.locator('.strip .sart img');
-    await art.scrollIntoViewIfNeeded();
-    await expect.poll(() => art.evaluate((i) => i.complete && i.naturalWidth > 200 && /road-m\.webp$/.test(i.currentSrc))).toBe(true);
-    expect(urls.some((u) => /media\/3d\/road-\d/.test(u)), 'большая картинка загружена на телефоне').toBe(false);
+    await page.locator('.strip').scrollIntoViewIfNeeded();
+    await page.locator('footer').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(1000);
+    expect(urls.filter((u) => /media\/(camp|3d\/(road|cut)-)/.test(u))).toEqual([]);
+    for (const s of ['.strip', 'footer']) expect(await page.locator(s).evaluate((e) => getComputedStyle(e).backgroundColor + getComputedStyle(e).backgroundImage)).toBe('rgb(255, 255, 255)none');
   });
 });
 

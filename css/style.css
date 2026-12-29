@@ -1472,7 +1472,7 @@ html:not([data-page=cabinet]) .hero .hbox h1{margin:0;max-width:10ch;color:var(-
 }
 @media(prefers-reduced-motion:reduce){.v3 *,.svh::after{transition:none}.v3t.in span,.on .svb,.svst span{animation:none!important}}
 /* «Выезжаем»: чёрный блок с фото */
-.strip{display:block;min-height:0;background:var(--stone);color:var(--ap-ink);text-align:center;padding:clamp(56px,6vw,96px) 0 0}
+.strip{display:block;min-height:0;background:#fff;color:var(--ap-ink);text-align:center;padding:clamp(56px,6vw,96px) 0}
 .strip::before{display:none}
 .strip .wrap{z-index:1;padding:0 max(4vw,16px);max-width:1080px}
 .strip h2{max-width:none}
@@ -1722,8 +1722,6 @@ html:not([data-page=cabinet]) ::selection{background:var(--ap-red);color:#fff}
 .rvx.in{opacity:1;transform:none}
 /* «Выезжаем»: степь с буровой под текстом, небо картинки прозрачное */
 .strip{position:relative;overflow:hidden}
-.sart{display:block;pointer-events:none}
-.sart img{display:block;width:100%;height:auto}
 /* шапка: тень при прокрутке и тонкая красная полоса «сколько прочитано» */
 html:not([data-page=cabinet]) header{transition:box-shadow .3s var(--eo)}
 html:not([data-page=cabinet]) header.sc{box-shadow:0 6px 24px rgba(0,0,0,.06)}
@@ -1770,8 +1768,8 @@ html:not([data-page=cabinet]) #map.band{padding-top:0;scroll-margin-top:72px}
 .mcard{border-radius:18px;box-shadow:0 8px 32px rgb(0 0 0/.16)}
 .mcard b,.mbtns a{font-family:var(--ap-font)}
 .mapw a:focus-visible{outline-color:var(--ap-red)}
-/* подвал: снизу разрез земли, буровая и скважина сквозь слои (media/3d/cut-*.webp) */
-footer{background:var(--stone);color:var(--stone3);font-size:15px;line-height:1.5;border-top:1px solid var(--stone2)}
+/* подвал */
+footer{background:#fff;color:var(--stone3);font-size:15px;line-height:1.5;border-top:1px solid var(--stone2)}
 footer .wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.35fr);gap:40px;padding:72px 0 0;position:relative;z-index:1}
 footer{padding:0 max(4vw,16px)}
 footer .flogo{height:32px;width:auto}
@@ -1784,9 +1782,7 @@ html:not([data-page=cabinet]) footer h3{font-family:"EB Garamond",Georgia,serif;
 footer a{display:block;padding:5px 0;color:#3a3a3e;text-decoration:none}footer a:hover{color:var(--ap-red)}
 footer .ftel{font-family:"EB Garamond",Georgia,serif;font-size:27px;line-height:1.2;color:var(--ap-ink);white-space:nowrap}
 footer .fmap{color:var(--ap-red)}
-footer .fart{display:block;margin:0 calc(-1*max(4vw,16px))}
-footer .fart img{display:block;width:100%;height:auto}
-footer .copy{max-width:1080px;margin:0 auto;padding:4px 0 28px;font-size:13px;display:flex;justify-content:space-between;gap:6px 32px;flex-wrap:wrap}
+footer .copy{max-width:1080px;margin:56px auto 0;padding:20px 0 28px;border-top:1px solid var(--stone2);font-size:13px;display:flex;justify-content:space-between;gap:6px 32px;flex-wrap:wrap}
 @media(max-width:1000px){footer .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:860px){footer a{display:flex;align-items:center;min-height:44px;padding:0}}
 @media(max-width:760px){footer .wrap{gap:28px 20px;padding-top:48px}footer :is(.fabout,.fcon){grid-column:1/-1}footer .copy{display:grid;padding-bottom:24px}}
