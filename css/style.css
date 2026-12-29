@@ -1419,22 +1419,22 @@ html:not([data-page=cabinet]) .bar .btn.o:hover{background:rgba(0,0,0,.05)}
 .v3t span{position:absolute;left:0;top:0;white-space:nowrap;font:500 14px/1.3 var(--ap-font);color:var(--ap-ink);opacity:0}
 .v3t.in span{opacity:1;animation:v3in .35s var(--eo) both}
 @keyframes v3in{from{opacity:0}}
-/* первый экран: картинка во всю ширину, заголовок на небе слева */
-.hero{position:relative;overflow:hidden;background:#2a2430;padding:0;height:clamp(540px,calc(100svh - 60px),1080px)}
+/* первый экран: картинка во всю ширину, заголовок слева на тёмной степи */
+.hero{position:relative;overflow:hidden;background:#3a2817;padding:0;height:clamp(540px,calc(100svh - 60px),1080px)}
 .hstep{position:absolute;inset:0}
-.hstep img{display:block;width:100%;height:100%;object-fit:cover;object-position:60% 45%}
-.hstep::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,rgb(20 16 26/.58),rgb(20 16 26/.32) 34%,rgb(20 16 26/0) 58%)}
+.hstep img{display:block;width:100%;height:100%;object-fit:cover;object-position:64% 45%}
+.hstep::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,rgb(24 15 6/.6),rgb(24 15 6/.48) 34%,rgb(24 15 6/0) 60%)}
 .hero .hbox{position:relative;left:auto;right:auto;bottom:auto;z-index:2;max-width:none;width:fit-content;padding:clamp(20px,9svh,110px) max(4vw,16px) 0;color:#fff;pointer-events:none}
 .hero .hbox .cta{pointer-events:auto}
-html:not([data-page=cabinet]) .hero .hbox h1{margin:0;max-width:10ch;color:#fff;text-shadow:0 1px 28px rgb(20 16 26/.45);font-family:"EB Garamond",Georgia,serif;font-weight:500;font-size:clamp(50px,min(6.9vw,12svh),116px);line-height:.94;letter-spacing:-.03em}
-.hero .hbox .lead{margin:clamp(12px,2.4svh,22px) 0 0;max-width:42ch;color:#fff;text-shadow:0 1px 14px rgb(20 16 26/.7);font-size:clamp(17px,1.4vw,20px);line-height:1.4}
+html:not([data-page=cabinet]) .hero .hbox h1{margin:0;max-width:10ch;color:#fff;text-shadow:0 1px 28px rgb(24 15 6/.45);font-family:"EB Garamond",Georgia,serif;font-weight:500;font-size:clamp(50px,min(6.9vw,12svh),116px);line-height:.94;letter-spacing:-.03em}
+.hero .hbox .lead{margin:clamp(12px,2.4svh,22px) 0 0;max-width:42ch;color:#fff;text-shadow:0 1px 14px rgb(24 15 6/.7);font-size:clamp(17px,1.4vw,20px);line-height:1.4}
 .hero .hbox .cta{display:flex;align-items:center;gap:10px 26px;margin-top:clamp(14px,2.8svh,26px);flex-wrap:wrap}
-.hero .hbox .tlink{padding:10px 0;color:#fff;text-shadow:0 1px 14px rgb(20 16 26/.8)}
+.hero .hbox .tlink{padding:10px 0;color:#fff;text-shadow:0 1px 14px rgb(24 15 6/.8)}
 .hero .hbox :focus-visible{outline-color:#fff}
 @media(max-width:760px),(max-aspect-ratio:1/1){
   .hero{height:clamp(620px,calc(100svh - 60px),1300px)}
-  .hstep img{object-position:62% 100%}
-  .hstep::after{background:linear-gradient(180deg,rgb(20 16 26/.45),rgb(20 16 26/.32) 34%,rgb(20 16 26/0) 54%)}
+  .hstep img{object-position:50% 0}
+  .hstep::after{background:linear-gradient(180deg,rgb(24 15 6/.45),rgb(24 15 6/.32) 34%,rgb(24 15 6/0) 54%)}
   html:not([data-page=cabinet]) .hero .hbox{width:auto;padding:22px max(4vw,16px) 0}
   html:not([data-page=cabinet]) .hero .hbox h1{font-size:clamp(46px,14.8vw,100px)}
   .hero .hbox .cta{gap:8px 20px}
