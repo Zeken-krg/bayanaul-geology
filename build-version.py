@@ -18,6 +18,8 @@ def rw(path, fn):
 
 # 1) js/cabinet.js: подгружаемые вкладки
 rw('js/cabinet.js', lambda s: re.sub(r"'js/(docs|admin|autofill|requests)\.js(\?v=[0-9a-f]+)?'", lambda m: "'js/%s.js?v=%s'" % (m.group(1), h('js/%s.js' % m.group(1))), s))
+# 1а) js/scene3d.js: модели Урала, домов и деревьев
+rw('js/scene3d.js', lambda s: re.sub(r"'\.\./media/3d/(\w+)\.bin(\?v=[0-9a-f]*)?'", lambda m: "'../media/3d/%s.bin?v=%s'" % (m.group(1), hashlib.md5(open('media/3d/%s.bin' % m.group(1), 'rb').read()).hexdigest()[:8]), s))
 # 1б) js/show3d.js: сцена, которую он подгружает (её отпечаток считаем раньше, чем отпечаток самого show3d.js)
 rw('js/show3d.js', lambda s: re.sub(r"'\./scene3d\.js(\?v=[0-9a-f]+)?'", lambda m: "'./scene3d.js?v=%s'" % h('js/scene3d.js'), s))
 # 2) index.html: свои скрипты и стили

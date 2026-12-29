@@ -27,7 +27,7 @@ survey:[
  {t:'Строим топографический план',d:'По точкам проводим линии одинаковой высоты.',s:{topo:1,el:.95,az:.5,r:34,y:-.4},tags:[{t:'Горизонтали',p:[1.2,2.9,-2]}]},
  {t:'Выносим оси здания',d:'Переносим проект на землю: строители видят точные границы.',s:{topo:.35,axes:1,el:.42,r:31,y:-1.5},tags:[{t:'Оси здания',p:[4.25,2.9,2.65]}]}]};
 /* первый экран: сначала то же, что на картинке, потом бур идёт вниз до гранита */
-const HERO={az:.74,el:.34,r:34,y:-1.1,car:1},corner=[X,0,-5],HTAGS=[['Почва',-.35],['Суглинок',-1.35],['Песок с водой',-2.55],['Выветрелый гранит',-3.85],['Гранит',-5.9]].map(([t,y],l)=>({t,l,p:[corner[0],y,corner[2]]}));
+const HERO={az:.74,el:.34,r:34,y:-1.1,car:1},HTAGS=['Почва','Суглинок','Песок с водой','Выветрелый гранит','Гранит'].map((t,l)=>({t,l}));
 
 /* показ узнаём по названию услуги, поэтому в админке их можно переставлять и дополнять */
 const kind=t=>/гидро|вод/i.test(t)?'water':/развед|ископ/i.test(t)?'ore':/геодез|топограф|съ[её]мк/i.test(t)?'survey':/геолог|грунт/i.test(t)?'geo':'';
@@ -38,8 +38,8 @@ let gl;const power=()=>{if(gl!==undefined)return gl;if(!window.WebGL2RenderingCo
 /* box: картинка, холст и место для подписей; после загрузки сцены box получает класс live */
 const mount=async(box,o)=>{
   const c=box.querySelector('canvas'),L=box.querySelector('.v3t');let els=[];
-  const {start}=await import('./scene3d.js?v=a165c28f');
-  const api=start(c,(P,ready)=>{L.classList.toggle('in',ready);P.forEach((l,i)=>{const e=els[i];if(!e)return;const w=e.offsetWidth;e.style.transform=`translate(${o.side?l.x:Math.max(0,Math.min(l.x-w/2,c.clientWidth-w))}px,${Math.max(16,l.y)}px) translateY(-50%)`})},o);
+  const {start}=await import('./scene3d.js?v=014e40aa');
+  const api=await start(c,(P,ready)=>{L.classList.toggle('in',ready);P.forEach((l,i)=>{const e=els[i];if(!e)return;const w=e.offsetWidth;e.style.transform=`translate(${o.side?l.x:Math.max(0,Math.min(l.x-w/2,c.clientWidth-w))}px,${Math.max(16,l.y)}px) translateY(-50%)`})},o);
   c.addEventListener('webglcontextlost',()=>box.classList.remove('live'));
   const tags=s=>{L.replaceChildren();els=(s.tags||[]).map((t,i)=>{const e=document.createElement('span');e.textContent=t.t;e.style.animationDelay=i*.09+'s';L.append(e);return e})};
   return{set(s){tags(s);api.set(s)},show(s,ch){tags(s);return api.show(s,ch)},open:api.open,live(){requestAnimationFrame(()=>requestAnimationFrame(()=>box.classList.add('live')))}}};
