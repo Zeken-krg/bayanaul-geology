@@ -1795,12 +1795,15 @@ html:not([data-page=cabinet]) footer h3{font-family:"EB Garamond",Georgia,serif;
 footer a{display:block;padding:5px 0;color:#3a3a3e;text-decoration:none}footer a:hover{color:var(--ap-red)}
 footer .ftel{font-family:"EB Garamond",Georgia,serif;font-size:27px;line-height:1.2;color:var(--ap-ink);white-space:nowrap}
 footer .fmap{color:var(--ap-red)}
-footer .fart{display:block;margin:0 calc(-1*max(4vw,16px))}
+footer .fart{display:block;position:relative;margin:0 calc(-1*max(4vw,16px))}
 footer .fart img{display:block;width:100%;height:min(41vw,720px);object-fit:cover;object-position:50% 0;-webkit-mask:linear-gradient(#000 74%,transparent);mask:linear-gradient(#000 74%,transparent)}
+/* живая полоса над землёй: лежит точно поверх верхней части рисунка */
+footer .fart video{position:absolute;left:0;top:0;width:100%;aspect-ratio:8;opacity:0;pointer-events:none;-webkit-mask:linear-gradient(#000 95%,transparent);mask:linear-gradient(#000 95%,transparent)}
+footer .fart video.on{opacity:1}
 footer .copy{max-width:1080px;margin:0 auto;padding:4px 0 28px;font-size:13px;display:flex;justify-content:space-between;gap:6px 32px;flex-wrap:wrap}
 @media(max-width:1000px){footer .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:860px){footer a{display:flex;align-items:center;min-height:44px;padding:0}}
-@media(max-width:760px){footer .wrap{gap:28px 20px;padding-top:48px}footer :is(.fabout,.fcon){grid-column:1/-1}footer .fart img{height:auto;aspect-ratio:1}footer .copy{display:grid;padding-bottom:24px}}
+@media(max-width:760px){footer .wrap{gap:28px 20px;padding-top:48px}footer :is(.fabout,.fcon){grid-column:1/-1}footer .fart img{height:auto;aspect-ratio:1}footer .fart video{aspect-ratio:25/6}footer .copy{display:grid;padding-bottom:24px}}
 /* шапка кабинета: те же размеры и отступы, что на остальных страницах */
 html[data-page=cabinet] .bar{max-width:calc(1080px + 2*max(4vw,16px));padding:6px max(4vw,16px);gap:14px}
 html[data-page=cabinet] .logo img{height:28px}

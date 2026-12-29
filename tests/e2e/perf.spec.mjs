@@ -112,3 +112,28 @@ test('главная не качает код кабинета (docs/admin/autof
   await page.waitForSelector('#d-list .ditem');
   expect(urls.some((u) => u.includes('js/docs.js')), 'docs.js не подгрузился в кабинете').toBe(true);
 });
+
+test('футер: видео бригады грузится только у футера и играет; вне экрана стоит на паузе', async ({ page }) => {
+  const urls = track(page);
+  await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
+  await page.goto('/');
+  await page.waitForSelector('#cards .card', { state: 'attached' });
+  expect(urls.some((u) => /futer-video/.test(u)), 'видео загружено до прокрутки').toBe(false);
+  await page.locator('.fart').scrollIntoViewIfNeeded();
+  const v = page.locator('.fart video');
+  await expect.poll(() => v.evaluate((x) => !x.paused && x.currentTime > 0 && x.loop && x.muted)).toBe(true);
+  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+  await expect.poll(() => v.evaluate((x) => x.paused)).toBe(true);
+});
+
+test('футер: при «меньше движения» видео не грузится, остаётся рисунок', async ({ page }) => {
+  const urls = track(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
+  await page.goto('/');
+  const img = page.locator('.fart img');
+  await img.scrollIntoViewIfNeeded();
+  await expect.poll(() => img.evaluate((i) => i.complete && i.naturalWidth > 200)).toBe(true);
+  expect(urls.some((u) => /futer-video/.test(u))).toBe(false);
+  await expect(page.locator('.fart video')).toHaveCount(0);
+});
