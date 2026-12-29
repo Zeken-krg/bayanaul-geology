@@ -1,4 +1,4 @@
-/* 3D на главной: блок земли на первом экране и показ работ в «Услугах».
+/* 3D на главной: показ работ в «Услугах».
    Сама сцена в js/scene3d.js, она и three.js качаются, только когда блок рядом с экраном.
    Пока сцена не готова (или 3D недоступно), на её месте готовая картинка media/3d/*.webp. */
 {
@@ -26,8 +26,6 @@ survey:[
  {t:'Снимаем местность',d:'Прибор измеряет расстояние и высоту до каждой точки.',s:{st:1,rays:1,cloud:1,el:.5,r:32,y:-1.2}},
  {t:'Строим топографический план',d:'По точкам проводим линии одинаковой высоты.',s:{topo:1,el:.95,az:.5,r:34,y:-.4},tags:[{t:'Горизонтали',p:[1.2,2.9,-2]}]},
  {t:'Выносим оси здания',d:'Переносим проект на землю: строители видят точные границы.',s:{topo:.35,axes:1,el:.42,r:31,y:-1.5},tags:[{t:'Оси здания',p:[4.25,2.9,2.65]}]}]};
-/* первый экран: сначала то же, что на картинке, потом бур идёт вниз до гранита */
-const HERO={az:.74,el:.34,r:34,y:-1.1,car:1},HTAGS=['Почва','Суглинок','Песок с водой','Выветрелый гранит','Гранит'].map((t,l)=>({t,l}));
 
 /* показ узнаём по названию услуги, поэтому в админке их можно переставлять и дополнять */
 const kind=t=>/гидро|вод/i.test(t)?'water':/развед|ископ/i.test(t)?'ore':/геодез|топограф|съ[её]мк/i.test(t)?'survey':/геолог|грунт/i.test(t)?'geo':'';
@@ -38,24 +36,13 @@ let gl;const power=()=>{if(gl!==undefined)return gl;if(!window.WebGL2RenderingCo
 /* box: картинка, холст и место для подписей; после загрузки сцены box получает класс live */
 const mount=async(box,o)=>{
   const c=box.querySelector('canvas'),L=box.querySelector('.v3t');let els=[];
-  const {start}=await import('./scene3d.js?v=014e40aa');
-  const api=await start(c,(P,ready)=>{L.classList.toggle('in',ready);P.forEach((l,i)=>{const e=els[i];if(!e)return;const w=e.offsetWidth;e.style.transform=`translate(${o.side?l.x:Math.max(0,Math.min(l.x-w/2,c.clientWidth-w))}px,${Math.max(16,l.y)}px) translateY(-50%)`})},o);
+  const {start}=await import('./scene3d.js?v=99c65d50');
+  const api=await start(c,(P,ready)=>{L.classList.toggle('in',ready);P.forEach((l,i)=>{const e=els[i];if(!e)return;const w=e.offsetWidth;e.style.transform=`translate(${Math.max(0,Math.min(l.x-w/2,c.clientWidth-w))}px,${Math.max(16,l.y)}px) translateY(-50%)`})},o);
   c.addEventListener('webglcontextlost',()=>box.classList.remove('live'));
   const tags=s=>{L.replaceChildren();els=(s.tags||[]).map((t,i)=>{const e=document.createElement('span');e.textContent=t.t;e.style.animationDelay=i*.09+'s';L.append(e);return e})};
-  return{set(s){tags(s);api.set(s)},show(s,ch){tags(s);return api.show(s,ch)},open:api.open,live(){requestAnimationFrame(()=>requestAnimationFrame(()=>box.classList.add('live')))}}};
+  return{set(s){tags(s);api.set(s)},show(s,ch){tags(s);return api.show(s,ch)},live(){requestAnimationFrame(()=>requestAnimationFrame(()=>box.classList.add('live')))}}};
 /* позвать fn один раз, когда el рядом с экраном и страница уже загружена */
 const near=(el,fn)=>{if(!IO)return;const go=()=>{const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();('requestIdleCallback' in window?requestIdleCallback:setTimeout)(fn)}},{rootMargin:'300px'});io.observe(el)};document.readyState==='complete'?go():addEventListener('load',go,{once:true})};
-
-/* ---------- первый экран ---------- */
-const hv=document.getElementById('hero3d');
-if(hv&&!save)near(hv,async()=>{if(power()<2)return;
-  try{const v=await mount(hv,{fit:1.34,still:calm,side:true});
-    v.set({s:{...HERO,a:.3}});v.live();
-    if(calm)return v.set({s:{...HERO,a:.3},tags:HTAGS});
-    setTimeout(()=>v.show({s:{...HERO,a:.8},tags:HTAGS}),500);
-    /* при прокрутке вниз слои расходятся */
-    const f=()=>{const h=hv.getBoundingClientRect();v.open(Math.min(.6,Math.max(0,(70-h.top)/h.height*1.5-.12)))};addEventListener('scroll',f,{passive:true});f();
-  }catch(e){console.error(e)}});
 
 /* ---------- услуги ---------- */
 const list=document.getElementById('cards'),sv=document.getElementById('svc3d'),pic=sv.querySelector('img'),TIME=5200;
