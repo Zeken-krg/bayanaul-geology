@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="media/icon-192.png">
 <link rel="apple-touch-icon" href="media/apple-touch-icon.png">
 <meta name="theme-color" content="#e31e24">
-<link rel="stylesheet" href="css/style.min.css?v=acf0faf8">
+<link rel="stylesheet" href="css/style.min.css?v=a88f850c">
 </head>
 <body>
 
@@ -37,11 +37,10 @@
 
 <main id="top">
 <section class="hero" data-pg="home" data-enter aria-labelledby="hero-h">
-  <picture class="hart"><source media="(max-width:760px),(max-aspect-ratio:1/1)" srcset="media/hero-urb-m.webp" width="1060" height="1024"><img src="media/hero-urb-1536.webp" srcset="media/hero-urb-1024.webp 1024w, media/hero-urb-1536.webp 1536w" sizes="100vw" width="1536" height="1024" alt="Рисунок тушью: буровая установка УРБ-2А2 на базе Урал у озера и гранитных скал Баянаула" fetchpriority="high"></picture>
-  <div class="hleaf" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 23l-1-6-7 2 2-5-5-4 5-1-1-5 5 3 2-6 2 6 5-3-1 5 5 1-5 4 2 5-7-2z"/></svg><svg viewBox="0 0 24 24"><path d="M12 23l-1-6-7 2 2-5-5-4 5-1-1-5 5 3 2-6 2 6 5-3-1 5 5 1-5 4 2 5-7-2z"/></svg><svg viewBox="0 0 24 24"><path d="M12 23l-1-6-7 2 2-5-5-4 5-1-1-5 5 3 2-6 2 6 5-3-1 5 5 1-5 4 2 5-7-2z"/></svg><svg viewBox="0 0 24 24"><path d="M12 23l-1-6-7 2 2-5-5-4 5-1-1-5 5 3 2-6 2 6 5-3-1 5 5 1-5 4 2 5-7-2z"/></svg><svg viewBox="0 0 24 24"><path d="M12 23l-1-6-7 2 2-5-5-4 5-1-1-5 5 3 2-6 2 6 5-3-1 5 5 1-5 4 2 5-7-2z"/></svg></div>
+  <div class="v3" id="hero3d"><picture><source media="(max-width:760px)" srcset="media/3d/hero-m.webp"><img src="media/3d/hero.webp" width="1680" height="1200" alt="Блок земли в разрезе: сверху скалы, озеро и буровая установка, под ними слои грунта" fetchpriority="high"></picture><canvas aria-hidden="true"></canvas><div class="v3t" aria-hidden="true"></div></div>
   <div class="hbox">
     <h1 id="hero-h">Видим, что под&nbsp;землёй.</h1>
-    <p class="lead">Инженерная геология, скважины на воду, геодезия и разведка ТПИ. Для частных заказчиков и компаний по всему Казахстану.</p>
+    <p class="lead">Инженерная геология, скважины на воду, геодезия и разведка полезных ископаемых. Для частных заказчиков и компаний по всему Казахстану.</p>
     <div class="cta">
       <a class="btn p" href="#request">Оставить заявку</a>
       <a class="tlink" href="#services">Смотреть услуги ›</a>
@@ -51,8 +50,12 @@
 
 <section class="band grey" id="services" data-pg="home services">
   <div class="wrap">
-    <h2>Что мы делаем. <span>Четыре направления, одна бригада.</span></h2>
-    <div class="cards" id="cards"></div>
+    <h2>Что мы делаем. <span>Нажмите услугу и смотрите.</span></h2>
+    <div class="svc">
+      <div class="cards" id="cards"></div>
+      <div class="v3" id="svc3d"><img src="media/3d/svc-geo.webp" width="1400" height="1000" alt="" loading="lazy" decoding="async"><canvas tabindex="0" role="img" aria-label="Объёмный блок земли, на котором показаны работы выбранной услуги. Стрелки влево и вправо поворачивают блок."></canvas><div class="v3t" aria-hidden="true"></div></div>
+      <p class="svn">Показ условный: порядок слоёв и места скважин даны для примера.</p>
+    </div>
   </div>
 </section>
 
@@ -62,7 +65,7 @@
     <p>Собственная буровая техника и полевая бригада: приезжаем на объект в любом регионе, от города до степи.</p>
     <a class="tlink" href="#request">Обсудить выезд ›</a>
   </div>
-  <picture class="sart"><source media="(max-width:760px)" srcset="media/step-m.webp" width="1120" height="704"><img src="media/step-1920.webp" srcset="media/step-1200.webp 1200w, media/step-1920.webp 1920w, media/step-2560.webp 2560w" sizes="100vw" width="1920" height="640" alt="Рисунок тушью: буровая установка УРБ-2А2 на базе Урал едет по степной дороге среди гранитных скал" loading="lazy" decoding="async"></picture>
+  <picture class="sart"><source media="(max-width:760px)" srcset="media/3d/road-m.webp" width="1120" height="840"><img src="media/3d/road-1920.webp" srcset="media/3d/road-1200.webp 1200w, media/3d/road-1920.webp 1920w, media/3d/road-2560.webp 2560w" sizes="100vw" width="1920" height="720" alt="Буровая установка едет по степной дороге среди гранитных скал" loading="lazy" decoding="async"></picture>
 </section>
 
 
@@ -258,14 +261,15 @@
       <a class="ftel" href="tel:+77472792271"><span data-phone>+7 747 279 22 71</span></a><a href="https://wa.me/77472792271">WhatsApp</a><a href="#map" data-addr>Караганда, ул. Таттимбета, 10/2</a><a class="fmap" href="https://2gis.kz/karaganda/geo/11822584677072527/73.160842,49.795671">Открыть в 2ГИС ›</a>
     </div>
   </div>
-  <picture class="fart"><source media="(max-width:760px)" srcset="media/futer-razrez-m.webp" width="800" height="800"><img src="media/futer-razrez-1536.webp" width="1536" height="864" alt="" loading="lazy" decoding="async"></picture>
+  <picture class="fart"><source media="(max-width:760px)" srcset="media/3d/cut-m.webp" width="1000" height="1000"><img src="media/3d/cut-1920.webp" srcset="media/3d/cut-1200.webp 1200w, media/3d/cut-1920.webp 1920w, media/3d/cut-2560.webp 2560w" sizes="100vw" width="1920" height="760" alt="" loading="lazy" decoding="async"></picture>
   <div class="copy"><span id="yr"></span><span>ТОО «Bayanaul Geology», БИН 230240023171. Изыскательская деятельность, класс 1, лицензия выдана 13.05.2024.</span></div>
 </footer>
 
 <script>if(location.protocol==="file:")document.write('<script src="js/content.js"><\/script>')</script>
 <script src="js/util.js?v=c2f6a24e" defer></script>
 <script src="js/cookies.js?v=de2e9b57" defer></script>
-<script src="js/app.js?v=b8ac9616" defer></script>
+<script src="js/show3d.js?v=1b6362c7" defer></script>
+<script src="js/app.js?v=b8bb9e40" defer></script>
 <script src="js/works.js?v=013daa49" defer></script>
 <script src="js/config.js?v=0d0cb5ac" defer></script>
 <script src="js/cabinet.js?v=21ef60e4" defer></script>
