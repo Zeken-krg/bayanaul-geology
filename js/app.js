@@ -69,16 +69,12 @@ const sel=document.getElementById('f-svc');
 }
 
 const IC={
- geo:'<svg class="i" viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/><path d="M12 3v18"/><circle cx="12" cy="20" r="1.5"/></svg>',
- water:'<svg class="i" viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/><path d="M9 15a3 3 0 0 0 3 3"/></svg>',
- survey:'<svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="5" rx="1"/><path d="M12 8v3M12 11l-6 10M12 11l6 10M12 11v10"/></svg>',
- ore:'<svg class="i" viewBox="0 0 24 24"><path d="M6 9l6-6 6 6-6 12z"/><path d="M6 9h12M9 9l3 12 3-12"/></svg>',
  ok:'<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>'
 };
-let svc=[];const SVCI=['geo','water','ore','survey'];
-/* фото к услугам (по порядку в content/services.json); для пятой и дальше услуги фото нет — карточка без него */
-const SVCP=['media/svc/geo.webp','media/svc/water.webp','media/svc/ore.webp','media/svc/survey.webp'];
-const renderSvc=()=>{document.getElementById('cards').innerHTML=svc.map((s,i)=>`<article class="card">${SVCP[i]?`<div class="cimg"><img src="${SVCP[i]}" alt="" width="900" height="558" loading="lazy"></div>`:''}<div class="ic">${IC[SVCI[i%4]]}</div><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p><ul>${(s.items||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul><a class="more btn o" href="#request" data-svc="${esc(s.title)}">Заказать эту услугу</a></article>`).join('');
+let svc=[];
+/* услуги: список слева раскрывается по нажатию, рядом 3D-показ работ (шаги и сцена в js/show3d.js) */
+const renderSvc=()=>{document.getElementById('cards').innerHTML=svc.map(s=>`<article class="card" data-kind="${BG3D.kind(s.title)}"><h3><button class="svh" type="button" aria-expanded="false">${esc(s.title)}</button></h3><div class="svb"><p>${esc(s.text)}</p>${BG3D.markup(s.title)}${(s.items||[]).length?`<details><summary>Что входит</summary><ul>${s.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`:''}<div class="svr"><a class="more btn p" href="#request" data-svc="${esc(s.title)}">Заказать эту услугу</a>${BG3D.markup(s.title)?'<button class="svp btn o" type="button">Пауза</button>':''}</div></div></article>`).join('');
+  BG3D.ready();
   sel.innerHTML=[...svc.map(s=>s.title),'Комплексные изыскания','Другое'].map(t=>`<option>${esc(t)}</option>`).join('')};
 
 let gal=[];

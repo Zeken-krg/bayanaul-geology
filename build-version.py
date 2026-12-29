@@ -18,6 +18,8 @@ def rw(path, fn):
 
 # 1) js/cabinet.js: подгружаемые вкладки
 rw('js/cabinet.js', lambda s: re.sub(r"'js/(docs|admin|autofill|requests)\.js(\?v=[0-9a-f]+)?'", lambda m: "'js/%s.js?v=%s'" % (m.group(1), h('js/%s.js' % m.group(1))), s))
+# 1б) js/show3d.js: сцена, которую он подгружает (её отпечаток считаем раньше, чем отпечаток самого show3d.js)
+rw('js/show3d.js', lambda s: re.sub(r"'\./scene3d\.js(\?v=[0-9a-f]+)?'", lambda m: "'./scene3d.js?v=%s'" % h('js/scene3d.js'), s))
 # 2) index.html: свои скрипты и стили
 rw('index.html', lambda s: re.sub(r'(?m)^(<script src="|<link rel="stylesheet" href=")((?:js|css)/[\w.-]+\.(?:js|css))(\?v=[0-9a-f]+)?(")',
     lambda m: m.group(1) + m.group(2) + '?v=' + h(m.group(2)) + m.group(4), s))
