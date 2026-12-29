@@ -1,4 +1,4 @@
-/* Объёмный блок земли на главной: первый экран и показ услуг. Загружает js/show3d.js, когда блок рядом с экраном.
+/* Объёмный блок земли на главной: показ услуг. Загружает js/show3d.js, когда блок рядом с экраном.
    start(canvas, onTags, o) строит сцену; show(шаг, сменаУслуги) плавно ведёт её к новому состоянию. */
 import * as T from '../vendor/three.module.min.js';
 
@@ -170,7 +170,7 @@ function slab(top, bot, NX, NZ) {
   const s = new T.BufferGeometry(); s.setAttribute('position', new T.Float32BufferAttribute(Q, 3)); s.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); s.setAttribute('aT', new T.Float32BufferAttribute(D01, 1)); s.setIndex(K);
   return [g, s];
 }
-const TOPS = []; // верх и стенки слоёв одинаковы у обоих блоков на странице, считаем один раз
+const TOPS = []; // верх и стенки слоёв считаем один раз
 export async function start(canvas, onTags, { fit = 1.28, still = false, onGrab } = {}) {
   const A = await loadModels();
   const R = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -349,15 +349,7 @@ export async function start(canvas, onTags, { fit = 1.28, still = false, onGrab 
     const az = c.az + dAz, el = Math.min(1.35, Math.max(.05, c.el + dEl)), k = (1 + Math.min(1, c.asm * 1.3) * .16) * fit * Math.max(1, 1.12 / cam.aspect);
     v3.set(.3, c.y - .75, 0); cam.position.set(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).multiplyScalar(c.r * k).add(v3); cam.lookAt(v3);
   }
-  /* метка с полем l стоит у середины слоя l на том ребре блока, которое сейчас правее всех на экране: держится слоя при любом повороте */
-  const EDGE = [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([x, z]) => [x * W / 2, z * D / 2]), Y = new T.Vector3(0, 1, 0);
-  function onEdge(l) {
-    const P = EDGE.map(([x, z]) => { const p = new T.Vector3(x, (LAYERS[l].top(x, z) + bottomOf(l)(x, z)) / 2, z).applyAxisAngle(Y, layers[l].rotation.y); p.y += layers[l].position.y; return p.project(cam); });
-    const right = Math.max(...P.map(p => p.x)), best = P.filter(p => p.x > right - .16).sort((a, b) => a.z - b.z)[0]; // боковая грань почти не видна: высоту берём с ближнего ребра
-    best.x = right;
-    return best;
-  }
-  function labels() { const w = canvas.clientWidth, h = canvas.clientHeight; cam.updateMatrixWorld(); onTags(tags.map(t => { const p = t.l === undefined ? v3.set(...t.p).project(cam) : onEdge(t.l); return { x: (p.x + 1) / 2 * w, y: (1 - p.y) / 2 * h }; }), T0 >= tagAt); }
+  function labels() { const w = canvas.clientWidth, h = canvas.clientHeight; cam.updateMatrixWorld(); onTags(tags.map(t => { const p = v3.set(...t.p).project(cam); return { x: (p.x + 1) / 2 * w, y: (1 - p.y) / 2 * h }; }), T0 >= tagAt); }
   /* тени пересчитываем, только когда двигались предметы, а не камера */
   function draw() { dirty = false; apply(); if (shade) R.shadowMap.needsUpdate = true; shade = false; R.render(scene, cam); labels(); }
   /* смена размера стирает холст, поэтому рисуем сразу, без пустого кадра */
@@ -366,13 +358,11 @@ export async function start(canvas, onTags, { fit = 1.28, still = false, onGrab 
   let seen = true; new IntersectionObserver(e => { seen = e[0].isIntersecting; dirty = true; }).observe(canvas);
   /* если устройство не успевает, сначала снижаем чёткость; не помогло — дальше только неподвижные кадры */
   let slow = 0, quality = 1; function tune(dt) { slow = dt > .026 ? slow + 1 : Math.max(0, slow - .5); if (slow > 14 && quality > .5) { quality -= .2; slow = 0; resize(); } else if (slow > 40) { still = true; tagAt = 0; jump(want); dirty = true; } }
-  let open = 0, wasOpen = 0;
   function frame(t) {
     requestAnimationFrame(frame); const dt = Math.min(.05, (t - last) / 1000 || .016); last = t; if (!seen || document.hidden) return; let mv = false;
     if (!still) mv = advance(dt);
     if (cur.pump > .3) { if (still) clock = 3.3; else { clock += dt; mv = shade = true; } }
     if (busy > .02 || tw.a) dust(dt);
-    if (Math.abs(open - wasOpen) > .001) { wasOpen += (open - wasOpen) * Math.min(1, dt * 7); cur.asm = wasOpen; mv = shade = true; }
     if (mv || dirty) { draw(); if (mv) tune(dt); }
   }
   let p = null; canvas.addEventListener('pointerdown', e => { p = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); onGrab && onGrab(); });
@@ -385,7 +375,5 @@ export async function start(canvas, onTags, { fit = 1.28, still = false, onGrab 
     set(step) { tags = step.tags || []; tagAt = 0; jump(want = step.s); dirty = true; },
     /* плавный переход; возвращает, через сколько секунд он закончится */
     show(step, change) { cur.az += dAz; cur.el += dEl; dAz = dEl = 0; if (still) { this.set(step); return 0; } tags = step.tags || []; dirty = true; const end = plan(want = step.s, change); tagAt = T0 + end; return end; },
-    /* раздвинуть слои на долю 0…1 */
-    open(v) { if (!still) open = v; },
   };
 }
