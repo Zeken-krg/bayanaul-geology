@@ -42,7 +42,9 @@ const mount=async(box,o)=>{
   const tags=s=>{L.replaceChildren();els=(s.tags||[]).map((t,i)=>{const e=document.createElement('span');e.textContent=t.t;e.style.animationDelay=i*.09+'s';L.append(e);return e})};
   return{set(s){tags(s);api.set(s)},show(s,ch){tags(s);return api.show(s,ch)},live(){requestAnimationFrame(()=>requestAnimationFrame(()=>box.classList.add('live')))}}};
 /* позвать fn один раз, когда el рядом с экраном и страница уже загружена */
-const near=(el,fn)=>{if(!IO)return;const go=()=>{const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();('requestIdleCallback' in window?requestIdleCallback:setTimeout)(fn)}},{rootMargin:'300px'});io.observe(el)};document.readyState==='complete'?go():addEventListener('load',go,{once:true})};
+/* телефон: 3D (three.js и модели, около 450 КБ) грузим, только когда блок реально показался на экране; на компьютере — заранее, за 300 px */
+const PHONE=!!window.matchMedia&&matchMedia('(max-width:760px), (pointer:coarse) and (max-width:1000px)').matches;
+const near=(el,fn)=>{if(!IO)return;const go=()=>{const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();('requestIdleCallback' in window?requestIdleCallback:setTimeout)(fn)}},{rootMargin:PHONE?'0px':'300px'});io.observe(el)};document.readyState==='complete'?go():addEventListener('load',go,{once:true})};
 
 /* ---------- услуги ---------- */
 const list=document.getElementById('cards'),sv=document.getElementById('svc3d'),pic=sv.querySelector('img'),TIME=5200;
