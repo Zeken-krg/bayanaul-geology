@@ -36,7 +36,7 @@ let gl;const power=()=>{if(gl!==undefined)return gl;if(!window.WebGL2RenderingCo
 /* box: картинка, холст и место для подписей; после загрузки сцены box получает класс live */
 const mount=async(box,o)=>{
   const c=box.querySelector('canvas'),L=box.querySelector('.v3t');let els=[];
-  const {start}=await import('./scene3d.js?v=8983b1c0');
+  const {start}=await import('./scene3d.js?v=5f8822c8');
   const api=await start(c,(P,ready)=>{L.classList.toggle('in',ready);P.forEach((l,i)=>{const e=els[i];if(!e)return;const w=e.offsetWidth;e.style.transform=`translate(${Math.max(0,Math.min(l.x-w/2,c.clientWidth-w))}px,${Math.max(16,l.y)}px) translateY(-50%)`})},o);
   c.addEventListener('webglcontextlost',()=>box.classList.remove('live'));
   const tags=s=>{L.replaceChildren();els=(s.tags||[]).map((t,i)=>{const e=document.createElement('span');e.textContent=t.t;e.style.animationDelay=i*.09+'s';L.append(e);return e})};
@@ -63,7 +63,7 @@ const load=()=>loading||(loading=(async()=>{const p=power();if(!p)return;
   try{const v=await mount(sv,{still:calm||p<2,onGrab:()=>{play=false;paint()}});api=v;const k=steps();if(k){v.set(k[sj]);t0=performance.now()}v.live();sv.parentElement.classList.add('is3d')}catch(e){console.error(e)}})());
 list.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;load();
   if(b.classList.contains('svh')){const i=[...list.children].indexOf(b.closest('.card')),y=b.getBoundingClientRect().top;if(i===si)return;
-    play=!calm;go(i,0,true);
+    play=!calm;go(i,0,i>si?1:-1);
     /* телефон: прошлая услуга над ней закрылась, строка сместилась; держим её под пальцем и подводим под блок */
     const V=sv.getBoundingClientRect(),B=b.getBoundingClientRect();if(!V.height||B.left>V.right||V.left>B.right)return;
     scrollBy({top:B.top-y,behavior:'instant'});

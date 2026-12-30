@@ -289,7 +289,7 @@ export async function start(canvas, onTags, { fit = 1.28, still = false, onGrab 
   const floor = new T.Mesh(new T.PlaneGeometry(80, 80).rotateX(-Math.PI / 2), new T.ShadowMaterial({ opacity: .26 })); floor.position.y = BOTTOM - .02; floor.receiveShadow = true; scene.add(floor);
 
   /* ---------- состояние: числа плавно идут к цели шага ---------- */
-  const ZERO = { asm: 0, mast: 0, az: .74, el: .3, r: 34, y: -1.2, car: 0, a: 0, b: 0, c: 0, core: 0, oreCore: 0, lvl: 0, cone: 0, water: 0, ore: 0, lid: 0, glass: 0, body: 0, flags: 0, house: 0, piles: 0, pipe: 0, pump: 0, home: 0, st: 0, rays: 0, cloud: 0, topo: 0, axes: 0 };
+  const ZERO = { mast: 0, az: .74, el: .3, r: 34, y: -1.2, car: 0, a: 0, b: 0, c: 0, core: 0, oreCore: 0, lvl: 0, cone: 0, water: 0, ore: 0, lid: 0, glass: 0, body: 0, flags: 0, house: 0, piles: 0, pipe: 0, pump: 0, home: 0, st: 0, rays: 0, cloud: 0, topo: 0, axes: 0 };
   const lim = (v, m) => Math.min(m, Math.max(-m * .7, v)), v3 = new T.Vector3();
   const cur = { ...ZERO }; let shade = true, tags = [], tagAt = 0, want = {}, dAz = 0, dEl = 0, dirty = true, last = 0, clock = 0;
   const pop = (o, v) => { o.visible = v > .02; o.scale.setScalar(Math.max(.01, v)); };
@@ -298,28 +298,31 @@ export async function start(canvas, onTags, { fit = 1.28, still = false, onGrab 
      Предметы: лишнее уходит сразу, новое появляется по порядку: машина, мачта, бур, результат. */
   const io = t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2, out = t => 1 - (1 - t) ** 4, back = t => 1 + 2.1 * (t - 1) ** 3 + 1.1 * (t - 1) ** 2, soft = t => t * t * (3 - 2 * t);
   const ENTER = { car: [.1, 1.5, out], mast: [1.0, 1.2, io], a: [.45, 2.2, soft], b: [.7, 1.9, soft], c: [.95, 1.7, soft], core: [.4, 1.5, io], oreCore: [1.6, .5, out], lvl: [.4, .8, out], cone: [1.3, 2.6, io], water: [.25, 1.1, io], ore: [.5, 1, io], lid: [.1, 1.4, io], glass: [.2, 1.1, io], body: [.9, 1.5, back], flags: [.4, .8, back], piles: [.4, 1.5, io], house: [1.5, .9, back], pipe: [.4, 1.7, io], pump: [.5, .6, back], home: [.4, 1.9, io], st: [.25, .8, back], rays: [.9, 1.9, soft], cloud: [1.1, 2.4, soft], topo: [.5, 1.2, io], axes: [.6, 1, back] };
-  const CAM = ['az', 'el', 'r', 'y'], vel = { az: 0, el: 0, r: 0, y: 0 }, tw = {}; let T0 = 0, camAt = 0, camGoal = { ...ZERO }, stiff = 3.1;
+  const CAM = ['az', 'el', 'r', 'y'], vel = { az: 0, el: 0, r: 0, y: 0 }, tw = {}; let T0 = 0, camGoal = { ...ZERO }, turn = 0, turnTo = 0, turnV = 0; const STIFF = 3.1, SPIN = 2.7, FULL = Math.PI * 2;
   const seg1 = (k, at, dur, to, ease) => (tw[k] ||= []).push({ at: T0 + at, dur, to, ease });
   function plan(next, change) {
-    for (const k in tw) delete tw[k]; const lead = change ? 1.15 : cur.asm > .6 ? .95 : 0, g = { ...ZERO, ...next }; g.mast = g.car; let end = lead;
-    camAt = T0 + (change ? lead * .55 : 0); camGoal = g; stiff = change ? 2.9 : 3.1;
+    for (const k in tw) delete tw[k]; const lead = change ? .5 : 0, g = { ...ZERO, ...next }; g.mast = g.car; let end = change ? 1.6 : 0;
+    camGoal = g;
     const carIn = g.car > cur.car + .5;
     for (const k in ENTER) { if (!(k in cur)) continue; const e = ENTER[k], keep = k === 'car' || k === 'mast' || k === 'water';
       if (change && !(keep && g[k] > 0 && cur[k] > 0) && cur[k] > .001) seg1(k, 0, .42, 0, soft);
       const from = tw[k] ? 0 : cur[k]; if (Math.abs(from - g[k]) < .001) continue;
       if (g[k] < from) { seg1(k, change ? 0 : .02, k === 'lid' || k === 'glass' ? .9 : .42, g[k], io); continue; }
       const wait = carIn && 'abc'.includes(k) ? 1.55 : 0; seg1(k, lead + e[0] + wait, e[1], g[k], e[2]); end = Math.max(end, lead + e[0] + wait + e[1] * .7); }
-    /* другая услуга: блок расходится на слои и собирается заново */
-    if (change) { seg1('asm', .1, .95, 1, io); seg1('asm', 1.1, 1.25, 0, io); } else if (cur.asm > .001) seg1('asm', 0, 1.7, 0, io);
+    /* другая услуга: блок делает полный оборот, вниз по списку в одну сторону, вверх в другую;
+       нажали ещё раз на полпути — оборот продолжается с той же скорости */
+    if (change) turnTo = change > 0 ? Math.ceil((turn + Math.PI) / FULL) * FULL : Math.floor((turn - Math.PI) / FULL) * FULL;
     return end;
   }
   function advance(dt) {
     T0 += dt; let mv = false;
     for (const k in tw) { const q = tw[k], w = q[0]; if (!w) { delete tw[k]; continue; } mv = shade = true; if (T0 < w.at) continue; if (w.from === undefined) w.from = cur[k]; const u = Math.min(1, (T0 - w.at) / w.dur); cur[k] = w.from + (w.to - w.from) * w.ease(u); if (u >= 1) q.shift(); }
-    if (T0 >= camAt) for (const k of CAM) { const d = camGoal[k] - cur[k]; if (Math.abs(d) > .0005 || Math.abs(vel[k]) > .0005) { const h = dt / 2; for (let n = 0; n < 2; n++) { vel[k] += (stiff * stiff * (camGoal[k] - cur[k]) - 2 * stiff * vel[k]) * h; cur[k] += vel[k] * h; } mv = true; } } else mv = true;
+    const h = dt / 2, pull = STIFF * STIFF;
+    for (const k of CAM) if (Math.abs(camGoal[k] - cur[k]) > .0005 || Math.abs(vel[k]) > .0005) { for (let n = 0; n < 2; n++) { vel[k] += (pull * (camGoal[k] - cur[k]) - 2 * STIFF * vel[k]) * h; cur[k] += vel[k] * h; } mv = true; }
+    if (turnTo !== turn) { for (let n = 0; n < 2; n++) { turnV += (SPIN * SPIN * (turnTo - turn) - 2 * SPIN * turnV) * h; turn += turnV * h; } if (Math.abs(turnTo - turn) < .0005 && Math.abs(turnV) < .0005) turn = turnTo = turnV = 0; mv = true; }
     return mv;
   }
-  function jump(next) { shade = true; for (const k in tw) delete tw[k]; Object.assign(cur, ZERO, next); cur.mast = cur.car; camGoal = { ...cur }; for (const k of CAM) vel[k] = 0; }
+  function jump(next) { shade = true; for (const k in tw) delete tw[k]; Object.assign(cur, ZERO, next); cur.mast = cur.car; camGoal = { ...cur }; turn = turnTo = turnV = 0; for (const k of CAM) vel[k] = 0; }
 
   /* пыль у устья, пока идёт бурение */
   const PF = 26, puff = new T.InstancedMesh(new T.SphereGeometry(.16, 8, 6), new T.MeshStandardMaterial({ color: '#c4ad8d', transparent: true, opacity: .55, roughness: 1 }), PF); puff.frustumCulled = false; scene.add(puff); let busy = 0;
@@ -329,7 +332,7 @@ export async function start(canvas, onTags, { fit = 1.28, still = false, onGrab 
   function apply() {
     const c = cur; rig.visible = c.car > .01; rig.scale.setScalar(Math.max(.01, Math.min(1, c.car * 2.6)) * 1.2);
     { const off = (1 - c.car) * 3.4; rig.position.set(HOLE.x - Math.cos(.62) * off, hA.y + .01, HOLE.z + Math.sin(.62) * off); for (const w of wheels) w.rotation.z = off * 2.3 * w.userData.s; mast.rotation.z = (1 - c.mast) * Math.PI / 2; jack.position.y = (1 - c.mast) * .32; lift(); }
-    layers.forEach((g, i) => { const f = Math.min(1, Math.max(0, c.asm * 1.6 - (4 - i) * .15)), e = f * f * (3 - 2 * f); if (i) g.position.y = -i * 1.15 * e + 1.7 * e; g.rotation.y = (i - 2) * .16 * e; if (i) g.userData.top.visible = c.asm > .004 || c.lid > .01 && i === 1 && c.glass < .6; }); surf.position.y = c.lid + 1.7 * Math.min(1, c.asm * 1.2) * Math.min(1, c.asm * 1.2); floor.position.y = BOTTOM - .02 - 2.9 * Math.min(1, c.asm * 1.6);
+    layers[1].userData.top.visible = c.lid > .01 && c.glass < .6; surf.position.y = c.lid;
     { const hy = 1.15 + (1 - fr(c.a * 3.02)) * 2.6; head.position.y = hy - HY; upper.position.y = hy - HY - .25; upper.scale.y = Math.max(.01, hy - .25); }
     hA.set(c.a * 7); hB.set(c.b * 7); hC.set(c.c * 7);
     core.visible = c.core > .02; const e = c.core; core.position.set(W / 2 + .25 + e * 2.9, 0, HOLE.z - e * 1.9);
@@ -346,7 +349,7 @@ export async function start(canvas, onTags, { fit = 1.28, still = false, onGrab 
     flags.visible = c.flags > .05; flags.position.y = (1 - c.flags) * -1.2; pop(station, c.st); poles.visible = c.st > .5; rays.forEach((o, i) => { const v = Math.min(1, Math.max(0, c.rays * (rays.length + 1) - i)); o.visible = v > .02; o.scale.y = o.userData.l * v; });
     cloud.visible = c.cloud > .01; cloud.geometry.setDrawRange(0, Math.floor(c.cloud * 64) * 48); axes.visible = c.axes > .05; axes.scale.set(1, Math.max(.01, c.axes), 1);
     U.uWater.value = c.water; U.uOre.value = c.ore; U.uLift.value = surf.position.y; U.uTopo.value = c.topo;
-    const az = c.az + dAz, el = Math.min(1.35, Math.max(.05, c.el + dEl)), k = (1 + Math.min(1, c.asm * 1.3) * .16) * fit * Math.max(1, 1.12 / cam.aspect);
+    const far = Math.abs(Math.sin(turn / 2)), az = c.az + dAz + turn, el = Math.min(1.35, Math.max(.05, c.el + dEl + far * .1)), k = (1 + far * .1) * fit * Math.max(1, 1.12 / cam.aspect);
     v3.set(.3, c.y - .75, 0); cam.position.set(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).multiplyScalar(c.r * k).add(v3); cam.lookAt(v3);
   }
   function labels() { const w = canvas.clientWidth, h = canvas.clientHeight; cam.updateMatrixWorld(); onTags(tags.map(t => { const p = v3.set(...t.p).project(cam); return { x: (p.x + 1) / 2 * w, y: (1 - p.y) / 2 * h }; }), T0 >= tagAt); }
@@ -373,7 +376,7 @@ export async function start(canvas, onTags, { fit = 1.28, still = false, onGrab 
   return {
     /* сразу готовая картина, без движения */
     set(step) { tags = step.tags || []; tagAt = 0; jump(want = step.s); dirty = true; },
-    /* плавный переход; возвращает, через сколько секунд он закончится */
+    /* плавный переход; change: 0 — шаг той же услуги, 1 или -1 — другая услуга, ниже или выше по списку; возвращает, через сколько секунд он закончится */
     show(step, change) { cur.az += dAz; cur.el += dEl; dAz = dEl = 0; if (still) { this.set(step); return 0; } tags = step.tags || []; dirty = true; const end = plan(want = step.s, change); tagAt = T0 + end; return end; },
   };
 }
