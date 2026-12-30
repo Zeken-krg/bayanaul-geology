@@ -61,10 +61,10 @@ test.describe('вход в кабинет (настоящий браузер, т
 });
 
 test.describe('админка (настоящий браузер, тестовый Supabase)', () => {
-  test('руководитель: две вкладки; сотрудник админку не видит', async ({ page }) => {
+  test('руководитель: три вкладки; сотрудник админку не видит', async ({ page }) => {
     await openLive(page, 'cabinet');
     await loginAs(page, 'admin@x.kz');
-    await expect(page.locator('.wktabs button')).toHaveText(['Документы', 'Сотрудники']);
+    await expect(page.locator('.wktabs button')).toHaveText(['Документы', 'Заявки', 'Сотрудники']);
   });
 
   test('таблица, создание аккаунта, показ и копирование пароля', async ({ page, context }) => {
