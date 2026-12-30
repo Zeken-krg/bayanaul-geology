@@ -1680,7 +1680,7 @@ html[data-page=cabinet]:not(:has(.cabauth)) .hcta{display:none}
   #works.band{padding-left:0;padding-right:0}
   .wk-hd{padding-left:16px;padding-right:16px}
   .wk-seg{display:flex;position:sticky;top:calc(var(--wk-top) + 6px);z-index:21;margin:0 16px 10px;background:#e9e9ee;border-radius:10px;padding:2px;box-shadow:0 0 0 6px var(--ap-bg)}
-  .wk-seg button{flex:1;height:36px;border:0;border-radius:8px;background:none;font:500 14px var(--ap-font);color:#3a3a3c;cursor:pointer}
+  .wk-seg button{flex:1;height:44px;border:0;border-radius:8px;background:none;font:500 14px var(--ap-font);color:#3a3a3c;cursor:pointer}
   .wk-seg button[aria-pressed=true]{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12);color:var(--ap-ink)}
   .wk-box{display:block;height:auto;min-height:0;border-radius:0;box-shadow:none;border:0;background:none;overflow:visible}
   .wk-panel{border:0}
@@ -1815,3 +1815,5 @@ html[data-page=cabinet] .logo img{height:28px}
 .wk-card{content-visibility:auto;contain-intrinsic-size:auto 112px}
 .wk-more{display:block;width:calc(100% - 16px);margin:8px;padding:12px;border:0;border-radius:14px;background:#f5f5f7;color:var(--ap-ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .wk-more:hover{background:#ebebef}
+@media(max-width:700px){html[data-page=cabinet] #s-fl{display:none}} /* на телефоне фильтры — одна иконка .dflb, без дубля */
+.wk-mk .mk.one.v:before{inset:-9px}.wk-mk .mk.cl:before{content:"";position:absolute;inset:-6px;border-radius:50%} /* вид меток прежний, зона касания ≥44 px */

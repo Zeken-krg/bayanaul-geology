@@ -11,9 +11,10 @@ const smallTargets = () => {
   const out = [];
   for (const e of document.querySelectorAll('a,button,input:not([type=checkbox]):not([type=radio]),select,textarea,[role=button]')) {
     const r = e.getBoundingClientRect(), s = getComputedStyle(e);
-    if (!r.width || !r.height || s.visibility === 'hidden' || e.closest('[hidden],.off,.leaflet-marker-icon,.leaflet-control-attribution,svg')) continue;
+    if (!r.width || !r.height || s.visibility === 'hidden' || e.closest('[hidden],.off,.wk-mk,.leaflet-marker-icon,.leaflet-control-attribution,svg')) continue;
     if (e.tagName === 'A' && s.display === 'inline') continue; // ссылки внутри абзацев
     if (e.classList.contains('leaflet-marker-icon')) continue;
+    // метки карты: видимый размер меньше, зона касания ≥44 px добавлена через ::before
     if (r.height < 40 || r.width < 40) out.push((e.id ? '#' + e.id : e.tagName + '.' + e.className) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height));
   }
   return out;
