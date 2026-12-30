@@ -177,7 +177,7 @@ export async function start(canvas, onTags, { fit = 1.28, still = false, onGrab 
   const U = { uWater: { value: 0 }, uOre: { value: 0 }, uTopo: { value: 0 }, uLift: { value: 0 } }, mat = (c, o) => material(U, c, o), fade = [];
   R.shadowMap.enabled = true; R.shadowMap.autoUpdate = false; R.shadowMap.type = T.PCFSoftShadowMap;
   R.toneMapping = T.NeutralToneMapping;
-  const scene = new T.Scene(), cam = new T.PerspectiveCamera(26, 1, 1, 120);
+  const scene = new T.Scene(), cam = new T.PerspectiveCamera(26, 1, 1, 120); cam.zoom = 1.04; /* то же число стоит в css у картинки-заготовки (.v3 img) */
   const hemi = new T.HemisphereLight('#dfeaf2', '#8d7f6d', .5), sun = new T.DirectionalLight('#ffe6c4', 3.5);
   sun.position.set(-7, 13, 9); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0006; sun.shadow.normalBias = .03;
   Object.assign(sun.shadow.camera, { left: -14, right: 15, top: 12, bottom: -15, near: 1, far: 48 });

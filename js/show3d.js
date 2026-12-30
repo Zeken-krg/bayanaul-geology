@@ -22,10 +22,10 @@ ore:[
  {t:'Поднимаем и описываем керн',d:'Отмечаем рудный интервал и берём из него пробы.',s:{car:1,a:.86,core:1,oreCore:1,ore:1,az:.8,el:.18,y:-1.9,r:40},tags:[{t:'Рудный интервал',p:[9.6,-6.3,-2.8]}]},
  {t:'Считаем запасы',d:'По всем скважинам строим модель рудного тела.',s:{glass:1,body:1,lid:1.5,az:.66,el:.24,r:36,y:-2},tags:[{t:'Рудное тело',p:[-1.5,-2.5,1]}]}],
 survey:[
- {t:'Ставим прибор и вешки',d:'Тахеометр стоит на точке с известными координатами.',s:{st:1,el:.4,r:31,y:-1.5},tags:[{t:'Тахеометр',p:[4.3,3.6,1.7]}]},
- {t:'Снимаем местность',d:'Прибор измеряет расстояние и высоту до каждой точки.',s:{st:1,rays:1,cloud:1,el:.5,r:32,y:-1.2}},
+ {t:'Ставим прибор и вешки',d:'Тахеометр стоит на точке с известными координатами.',s:{st:1,el:.4,r:31,y:-1.6},tags:[{t:'Тахеометр',p:[4.3,3.6,1.7]}]},
+ {t:'Снимаем местность',d:'Прибор измеряет расстояние и высоту до каждой точки.',s:{st:1,rays:1,cloud:1,el:.5,r:32,y:-1.7}},
  {t:'Строим топографический план',d:'По точкам проводим линии одинаковой высоты.',s:{topo:1,el:.95,az:.5,r:34,y:-.4},tags:[{t:'Горизонтали',p:[1.2,2.9,-2]}]},
- {t:'Выносим оси здания',d:'Переносим проект на землю: строители видят точные границы.',s:{topo:.35,axes:1,el:.42,r:31,y:-1.5},tags:[{t:'Оси здания',p:[4.25,2.9,2.65]}]}]};
+ {t:'Выносим оси здания',d:'Переносим проект на землю: строители видят точные границы.',s:{topo:.35,axes:1,el:.42,r:31,y:-1.7},tags:[{t:'Оси здания',p:[4.25,2.9,2.65]}]}]};
 
 /* показ узнаём по названию услуги, поэтому в админке их можно переставлять и дополнять */
 const kind=t=>/гидро|вод/i.test(t)?'water':/развед|ископ/i.test(t)?'ore':/геодез|топограф|съ[её]мк/i.test(t)?'survey':/геолог|грунт/i.test(t)?'geo':'';
@@ -36,7 +36,7 @@ let gl;const power=()=>{if(gl!==undefined)return gl;if(!window.WebGL2RenderingCo
 /* box: картинка, холст и место для подписей; после загрузки сцены box получает класс live */
 const mount=async(box,o)=>{
   const c=box.querySelector('canvas'),L=box.querySelector('.v3t');let els=[];
-  const {start}=await import('./scene3d.js?v=99c65d50');
+  const {start}=await import('./scene3d.js?v=8983b1c0');
   const api=await start(c,(P,ready)=>{L.classList.toggle('in',ready);P.forEach((l,i)=>{const e=els[i];if(!e)return;const w=e.offsetWidth;e.style.transform=`translate(${Math.max(0,Math.min(l.x-w/2,c.clientWidth-w))}px,${Math.max(16,l.y)}px) translateY(-50%)`})},o);
   c.addEventListener('webglcontextlost',()=>box.classList.remove('live'));
   const tags=s=>{L.replaceChildren();els=(s.tags||[]).map((t,i)=>{const e=document.createElement('span');e.textContent=t.t;e.style.animationDelay=i*.09+'s';L.append(e);return e})};
