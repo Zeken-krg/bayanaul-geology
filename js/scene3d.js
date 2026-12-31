@@ -20,20 +20,21 @@ const smooth = (a, b, v) => { v = Math.min(1, Math.max(0, (v - a) / (b - a))); r
 
 /* ---------- поверхность: пологие холмы, речка, площадка под машину ---------- */
 const WATER = -.16;
-const LAND = [
-  { wood: 0, rivers: [[.56, [3.4, -5.7], [2, -4.1], [-.2, -3.2], [-.6, -1.5], [-2.3, -.6], [-2.2, 1], [-4, 1.9], [-4.6, 3.6], [-4.9, 5.7]]] },
-  { wood: .02, rivers: [[.36, [1.2, -5.7], [.3, -4], [-1.6, -3.2], [-2, -1.6], [-2.8, -.2]], [.42, [-4.1, 2.4], [-4.7, 3.9], [-5, 5.7]]], lake: [-3.1, 1.1, 2.15, 1.6] },
-  { wood: .13, rivers: [[.5, [-7.2, -2.6], [-5.2, -2.3], [-3.9, -.9], [-4.2, .7], [-2.9, 1.8], [-4.2, 3.4], [-4.9, 5.7]], [.34, [4.4, -5.7], [3, -4.2], [1, -3.7], [.7, -2.1], [-1.1, -1.6], [-1.2, .1], [-2.9, 1.2]]] },
-][globalThis.__LAND || 0];
-/* русло: ломаная по плавной кривой, полуширина */
-const RIVERS = LAND.rivers.map(([w, ...p]) => ({ w, p: new T.CatmullRomCurve3(p.map(([x, z]) => new T.Vector3(x, 0, z))).getSpacedPoints(70) }));
-/* расстояние до кромки воды: меньше нуля — русло */
-function shore(x, z) {
-  let d = 9; const wob = (noise(x * 1.3 + 7, z * 1.3) - .5) * .34 + (noise(x * 3.1, z * 3.1 + 5) - .5) * .12;
-  for (const { w, p } of RIVERS) for (let i = 1; i < p.length; i++) { const a = p[i - 1], b = p[i], X = b.x - a.x, Z = b.z - a.z, t = Math.min(1, Math.max(0, ((x - a.x) * X + (z - a.z) * Z) / (X * X + Z * Z))); d = Math.min(d, Math.hypot(x - a.x - X * t, z - a.z - Z * t) - w); }
-  if (LAND.lake) { const [a, b, u, v] = LAND.lake, q = Math.hypot((x - a) / u, (z - b) / v); d = Math.min(d, (q - 1) * Math.min(u, v)); }
-  return d + wob;
+/* две речки сливаются в одну и выходят через переднюю стенку: полуширина и точки русла */
+const RIVERS = [
+  [.5, [-7.2, -2.6], [-5.2, -2.3], [-3.9, -.9], [-4.2, .7], [-2.9, 1.8], [-4.2, 3.4], [-4.9, 5.7]],
+  [.34, [4.4, -5.7], [3, -4.2], [1, -3.7], [.7, -2.1], [-1.1, -1.6], [-1.2, .1], [-2.9, 1.2]],
+];
+/* расстояние до воды считаем один раз на сетке с шагом .1 и дальше берём готовое: иначе телефон долго думает */
+let field; const FX = 141, FZ = 111;
+function river(x, z) {
+  if (!field) { field = new Float32Array(FX * FZ).fill(9); for (const [w, ...q] of RIVERS) { const p = new T.CatmullRomCurve3(q.map(([a, b]) => new T.Vector3(a, 0, b))).getSpacedPoints(48);
+    for (let j = 0; j < FZ; j++) for (let i = 0; i < FX; i++) { const u = i * .1 - 7, v = j * .1 - 5.5; let d = 1e9; for (let k = 1; k < p.length; k++) { const a = p[k - 1], X = p[k].x - a.x, Z = p[k].z - a.z, t = Math.min(1, Math.max(0, ((u - a.x) * X + (v - a.z) * Z) / (X * X + Z * Z))), e = u - a.x - X * t, f = v - a.z - Z * t; d = Math.min(d, e * e + f * f); } const o = j * FX + i; field[o] = Math.min(field[o], Math.sqrt(d) - w); } } }
+  const u = Math.min(FX - 1.001, Math.max(0, (x + 7) * 10)), v = Math.min(FZ - 1.001, Math.max(0, (z + 5.5) * 10)), i = u | 0, j = v | 0, a = u - i, b = v - j, o = j * FX + i;
+  return (field[o] * (1 - a) + field[o + 1] * a) * (1 - b) + (field[o + FX] * (1 - a) + field[o + FX + 1] * a) * b;
 }
+/* расстояние до кромки с неровным берегом: меньше нуля — русло */
+const shore = (x, z) => river(x, z) + (noise(x * 1.3 + 7, z * 1.3) - .5) * .34 + (noise(x * 3.1, z * 3.1 + 5) - .5) * .12;
 function ground(x, z) {
   let h = fbm(x * .35 + 4, z * .35 + 9) * .5 - .1;
   h += smooth(-.5, -4.8, z) * (.25 + .75 * noise(x * .38 + 2, z * .38 + 1)) * .95 + smooth(-3.6, -6.4, x) * .28;
@@ -225,7 +226,7 @@ export async function start(canvas, onTags, { fit = 1.28, still = false, onGrab 
   const free = (x, z) => Math.hypot(x - 4.2, z - 1.8) > 3.9 && !(x > 1.5 && z > 1) && Math.hypot(x + 1.35, z - 4) > 1.05;
   for (let n = 0; n < 9000 && spots.length + leafy.length < 210; n++) {
     const x = (rnd() - .5) * (W - .6), z = (rnd() - .5) * (D - .6), d = shore(x, z), wood = noise(x * .5 + 11, z * .5 + 3) + smooth(1, -4, z) * .35;
-    if (d < .3 || !free(x, z) || wood < .5 + LAND.wood + rnd() * .22 || (z > .8 && rnd() > .3)) continue;
+    if (d < .3 || !free(x, z) || wood < .63 + rnd() * .22 || (z > .8 && rnd() > .3)) continue;
     /* не заслонять речку: за деревом, если смотреть от зрителя, не должно быть воды */
     let hides = false; for (let k = .4; k < 2.6; k += .3) hides ||= shore(x - k * .67, z - k * .74) < 0; if (hides && z > -3 && rnd() > .1) continue;
     const birch = noise(x * .8 + 30, z * .8) + smooth(1.8, .3, d) * .35 + (rnd() - .5) * .3 > .68, s = birch ? .5 + rnd() * .35 : .5 + rnd() * .7, gap = birch ? .36 : .29;
