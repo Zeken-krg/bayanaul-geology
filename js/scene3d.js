@@ -17,20 +17,33 @@ function noise(x, y) {
 }
 const fbm = (x, y) => noise(x, y) * .55 + noise(x * 2.1, y * 2.1) * .28 + noise(x * 4.3, y * 4.3) * .17;
 const smooth = (a, b, v) => { v = Math.min(1, Math.max(0, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
-const hill = (x, z, cx, cz, r, h) => { const d = Math.hypot(x - cx, (z - cz) * 1.15) / r; return d < 1 ? h * Math.pow(1 - d * d, .8) : 0; };
 
-/* ---------- поверхность: скалы сзади, озеро слева, площадка под машину ---------- */
+/* ---------- поверхность: пологие холмы, речка, площадка под машину ---------- */
 const WATER = -.16;
+const LAND = [
+  { wood: 0, rivers: [[.56, [3.4, -5.7], [2, -4.1], [-.2, -3.2], [-.6, -1.5], [-2.3, -.6], [-2.2, 1], [-4, 1.9], [-4.6, 3.6], [-4.9, 5.7]]] },
+  { wood: .02, rivers: [[.36, [1.2, -5.7], [.3, -4], [-1.6, -3.2], [-2, -1.6], [-2.8, -.2]], [.42, [-4.1, 2.4], [-4.7, 3.9], [-5, 5.7]]], lake: [-3.1, 1.1, 2.15, 1.6] },
+  { wood: .13, rivers: [[.5, [-7.2, -2.6], [-5.2, -2.3], [-3.9, -.9], [-4.2, .7], [-2.9, 1.8], [-4.2, 3.4], [-4.9, 5.7]], [.34, [4.4, -5.7], [3, -4.2], [1, -3.7], [.7, -2.1], [-1.1, -1.6], [-1.2, .1], [-2.9, 1.2]]] },
+][globalThis.__LAND || 0];
+/* русло: ломаная по плавной кривой, полуширина */
+const RIVERS = LAND.rivers.map(([w, ...p]) => ({ w, p: new T.CatmullRomCurve3(p.map(([x, z]) => new T.Vector3(x, 0, z))).getSpacedPoints(70) }));
+/* расстояние до кромки воды: меньше нуля — русло */
+function shore(x, z) {
+  let d = 9; const wob = (noise(x * 1.3 + 7, z * 1.3) - .5) * .34 + (noise(x * 3.1, z * 3.1 + 5) - .5) * .12;
+  for (const { w, p } of RIVERS) for (let i = 1; i < p.length; i++) { const a = p[i - 1], b = p[i], X = b.x - a.x, Z = b.z - a.z, t = Math.min(1, Math.max(0, ((x - a.x) * X + (z - a.z) * Z) / (X * X + Z * Z))); d = Math.min(d, Math.hypot(x - a.x - X * t, z - a.z - Z * t) - w); }
+  if (LAND.lake) { const [a, b, u, v] = LAND.lake, q = Math.hypot((x - a) / u, (z - b) / v); d = Math.min(d, (q - 1) * Math.min(u, v)); }
+  return d + wob;
+}
 function ground(x, z) {
-  let h = fbm(x * .35 + 4, z * .35 + 9) * .5 - .12;
-  let m = Math.max(hill(x, z, 1.2, -3.1, 2.9, 2.5), hill(x, z, 3.9, -3.7, 2.3, 1.75), hill(x, z, -1.6, -3.9, 2.2, 1.55), hill(x, z, -5.2, -4, 2.2, 1.15));
-  if (m > 0) m += (noise(x * 1.5, z * 1.5) - .5) * .5 * smooth(0, .8, m) + (noise(x * 3.4, z * 3.4) - .5) * .2 * smooth(0, .8, m);
-  h += m;
-  const lake = Math.hypot((x + 4.1) / 2.7, (z - 1.5) / 2.2) + (noise(x * .9, z * .9) - .5) * .35;
-  h = h * smooth(.8, 1.35, lake) - .62 * (1 - smooth(.55, 1.12, lake));
+  let h = fbm(x * .35 + 4, z * .35 + 9) * .5 - .1;
+  h += smooth(-.5, -4.8, z) * (.25 + .75 * noise(x * .38 + 2, z * .38 + 1)) * .95 + smooth(-3.6, -6.4, x) * .28;
+  const d = shore(x, z);
+  h = h * smooth(-.05, 1.5, d) + .03 - .62 * (1 - smooth(-.42, .26, d));
   const pad = smooth(4, 2.9, Math.hypot(x - 4.2, z - 1.5));
   return h * (1 - pad) + .1 * pad;
 }
+/* ближайшее сухое место: вешки и флажки не должны стоять в воде */
+const dry = (x, z) => { for (let r = 0; r < 3; r += .15) for (let a = 0; a < 6.28; a += .5) { const X = x + Math.cos(a) * r, Z = z + Math.sin(a) * r; if (Math.abs(X) < W / 2 - .2 && Math.abs(Z) < D / 2 - .2 && shore(X, Z) > .45) return [X, Z]; } return [x, z]; };
 
 /* ---------- слои ---------- */
 const wave = (x, z, s, a) => (fbm(x * .28 + s, z * .28 + s * 2) - .5) * a;
@@ -65,7 +78,7 @@ vec3 cliff(vec2 p,float y,float up){float n=ns(p*2.3),m=ns(p*9.+y*4.),b=fract(y*
 const GLSL_COLOR = `#include <color_fragment>
 { vec3 an=abs(vN); vec3 c=diffuseColor.rgb; bool wall=uPat<5.5&&(uPat>1.5||an.y<.02); vec2 p=vW.xz;
   vec2 q=an.y>.5?p:an.x>an.z?vec2(vW.z+20.,vW.y):vec2(vW.x,vW.y); float fine=ns(q*31.);
-  if(uPat>6.5){float d=length((p-vec2(-3.9,1.5))/vec2(2.6,2.2));c=mix(vec3(.010,.060,.075),vec3(.045,.17,.17),smoothstep(.35,1.05,d));gH=.012*ns(p*vec2(5.,8.))+.006*ns(p*vec2(13.,17.));gR=.07;}
+  if(uPat>6.5){float d=vT;c=mix(vec3(.115,.150,.095),vec3(.012,.070,.082),smoothstep(.02,.36,d));diffuseColor.a=smoothstep(-.01,.16,d)*.93;gH=.012*ns(p*vec2(5.,8.))+.006*ns(p*vec2(13.,17.));gR=.07;}
   else if(uPat>5.5)c=cliff(p*1.7+vW.y,vW.y*1.6,vN.y);
   else if(!wall){ float y=vW.y-uLift,n=ns(p*1.1),m=ns(p*5.);
     vec3 g=mix(vec3(.085,.125,.030),vec3(.20,.215,.060),n*.55+m*.45);g=mix(g,vec3(.33,.27,.115),smoothstep(.5,.85,ns(p*.62+3.))*.75);g*=.62+.42*ns(p*13.)+.36*ns(p*vec2(37.,33.));gH=.030*ns(p*15.)+.03*m;
@@ -73,9 +86,9 @@ const GLSL_COLOR = `#include <color_fragment>
     vec2 a=p-vec2(6.5,-.9);float u=dot(a,vec2(-.814,.581)),w=abs(dot(a,vec2(.581,.814)));float tr=smoothstep(.20,.12,abs(w-.70))*smoothstep(-.2,.3,u)*smoothstep(8.6,6.,u);float mud=max(tr*.95,smoothstep(1.5,.5,length(a-vec2(-.5,.2))+m*.5)*.8)*smoothstep(.12,.5,m+tr*.45);
     vec3 dirt=mix(vec3(.15,.10,.062),vec3(.27,.195,.125),ns(p*8.))*(.75+.5*fine);g=mix(g,dirt,mud);gH-=tr*.04;gH+=tr*.03*step(.5,fract(u*7.+w*2.));
     /* берег */
-    float sh=smoothstep(.10,-.10,y+(m-.5)*.12);g=mix(g,vec3(.31,.25,.155)*(.7+.5*fine),sh);
-    float k=smoothstep(.42,.72,y*.9+(1.-vN.y)*1.5+(m-.5)*.45);if(k>.01){float h0=gH;gH=0.;vec3 rc=cliff(p,y,vN.y);gH=mix(h0,gH,k);g=mix(g,rc,k);}
-    c=g; float ct=1.-abs(fract(vW.y*4.5)-.5)*2.,cf=fwidth(vW.y*4.5)*2.;c=mix(c,vec3(1.),smoothstep(1.-cf*1.3-.02,1.-cf*.3,ct)*uTopo*.95);
+    float sh=smoothstep(.07,-.09,y+(m-.5)*.16+(n-.5)*.10);g=mix(g,mix(vec3(.31,.25,.155),vec3(.20,.165,.115),smoothstep(-.10,-.17,y))*(.7+.5*fine),sh);vec4 gal=pebble(p*6.,.5*sh);g=mix(g,gal.rgb*.95,step(.01,gal.a)*sh);
+    float k=smoothstep(.62,.85,(1.-vN.y)*2.2+(m-.5)*.3)*step(.05,y);if(k>.01){float h0=gH;gH=0.;vec3 rc=cliff(p,y,vN.y);gH=mix(h0,gH,k);g=mix(g,rc,k);}
+    c=g; float ct=1.-abs(fract(vW.y*5.+.4)-.5)*2.,cf=fwidth(vW.y*5.)*2.;c=mix(c,vec3(1.),smoothstep(1.-cf*1.3-.02,1.-cf*.3,ct)*uTopo*.95);
   } else {
     if(uPat<1.5){float b=ns(q*3.);c=mix(vec3(.045,.030,.020),vec3(.155,.095,.055),smoothstep(.05,.95,vT+(b-.5)*.6));c*=.55+.5*ns(q*11.)+.45*fine;
       vec4 s=pebble(q*5.5,.16);c=mix(c,s.rgb*.8,step(.01,s.a));gH=.05*ns(q*11.)+.02*fine+.04*s.a;
@@ -197,26 +210,51 @@ export async function start(canvas, onTags, { fit = 1.28, still = false, onGrab 
   });
   const surf = layers[0];
 
-  /* озеро */
-  const lakeM = mat('#3f8299', { pat: 7 }); lakeM.transparent = true; lakeM.opacity = .9;
-  const lake = new T.Mesh(new T.CircleGeometry(1, 60).rotateX(-Math.PI / 2).scale(3.1, 1, 2.75), lakeM); lake.position.set(-3.55, WATER, 1.6); lake.receiveShadow = true; surf.add(lake);
+  /* вода: зеркало на весь блок, земля закрывает его везде, кроме русла; на срезе видна толща воды */
+  { const nx = 130, nz = 100, w = nx + 1, P = [], T1 = [], I = []; for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) { const x = -W / 2 + W * i / nx, z = -D / 2 + D * j / nz; P.push(x, WATER, z); T1.push(WATER - ground(x, z)); }
+    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const a = j * w + i; if (Math.max(T1[a], T1[a + 1], T1[a + w], T1[a + w + 1]) > 0) I.push(a, a + w, a + 1, a + 1, a + w, a + w + 1); }
+    const edge = (n, f) => { for (let i = 0; i < n; i++) { const [x, z] = f(i), [X, Z] = f(i + 1), g = ground(x, z), G = ground(X, Z); if (g >= WATER && G >= WATER) continue; const k = P.length / 3; P.push(x, WATER, z, X, WATER, Z, x, Math.min(g, WATER), z, X, Math.min(G, WATER), Z); T1.push(.3, .3, .3, .3); I.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); } };
+    edge(nx, i => [-W / 2 + W * i / nx, D / 2 + .004]); edge(nx, i => [W / 2 - W * i / nx, -D / 2 - .004]); edge(nz, i => [-W / 2 - .004, -D / 2 + D * i / nz]); edge(nz, i => [W / 2 + .004, D / 2 - D * i / nz]);
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('aT', new T.Float32BufferAttribute(T1, 1)); g.setIndex(I); g.computeVertexNormals();
+    const m = mat('#3f8299', { pat: 7 }); m.transparent = true; const o = new T.Mesh(g, m); o.receiveShadow = true; surf.add(o); }
 
   /* сосны, валуны, трава */
   const rnd = (() => { let s = 7; return () => (s = (s * 16807) % 2147483647) / 2147483647; })(), UP = new T.Vector3(0, 1, 0);
-  const spots = [], stones = [], M = new T.Matrix4(), q0 = new T.Quaternion();
-  for (let n = 0; n < 6000 && spots.length < 130; n++) {
-    const x = (rnd() - .5) * (W - .7), z = (rnd() - .5) * (D - .7), h = ground(x, z);
-    const slope = Math.abs(ground(x + .15, z) - ground(x - .15, z)) + Math.abs(ground(x, z + .15) - ground(x, z - .15));
-    if (h < .02 || h > 1.5 || (h > .7 && rnd() > .3) || slope > .42 || Math.hypot(x - 4.2, z - 1.8) < 3.9 || (x > 1.5 && z > 1) || (x < -.2 && z > 3.4 && x > -3) || (z > 1 && rnd() > .25)) continue;
-    if (spots.some(p => Math.hypot(p[0] - x, p[2] - z) < .27)) continue; spots.push([x, h, z, .5 + rnd() * .75]);
+  const spots = [], leafy = [], bushes = [], stones = [], M = new T.Matrix4(), q0 = new T.Quaternion();
+  /* лес растёт пятнами: сосны выше по склону, берёзы на опушке и у воды, кусты вдоль берега */
+  const free = (x, z) => Math.hypot(x - 4.2, z - 1.8) > 3.9 && !(x > 1.5 && z > 1) && Math.hypot(x + 1.35, z - 4) > 1.05;
+  for (let n = 0; n < 9000 && spots.length + leafy.length < 210; n++) {
+    const x = (rnd() - .5) * (W - .6), z = (rnd() - .5) * (D - .6), d = shore(x, z), wood = noise(x * .5 + 11, z * .5 + 3) + smooth(1, -4, z) * .35;
+    if (d < .3 || !free(x, z) || wood < .5 + LAND.wood + rnd() * .22 || (z > .8 && rnd() > .3)) continue;
+    /* не заслонять речку: за деревом, если смотреть от зрителя, не должно быть воды */
+    let hides = false; for (let k = .4; k < 2.6; k += .3) hides ||= shore(x - k * .67, z - k * .74) < 0; if (hides && z > -3 && rnd() > .1) continue;
+    const birch = noise(x * .8 + 30, z * .8) + smooth(1.8, .3, d) * .35 + (rnd() - .5) * .3 > .68, s = birch ? .5 + rnd() * .35 : .5 + rnd() * .7, gap = birch ? .36 : .29;
+    if (spots.some(p => Math.hypot(p[0] - x, p[2] - z) < gap) || leafy.some(p => Math.hypot(p[0] - x, p[2] - z) < gap)) continue; (birch ? leafy : spots).push([x, ground(x, z), z, s]);
   }
+  for (let n = 0; n < 4000 && bushes.length < 70; n++) { const x = (rnd() - .5) * (W - .4), z = (rnd() - .5) * (D - .4), d = shore(x, z); if (d < .16 || d > .75 || !free(x, z) || noise(x * 1.1, z * 1.1 + 40) < .45) continue; bushes.push([x, ground(x, z), z, .5 + rnd() * .6]); }
   const many = (g, m, list, put) => { const k = A[g] ? A[g].userData.s : 1, o = new T.InstancedMesh(A[g] || g, m, list.length); list.forEach((v, i) => { const [x, y, z, sx, sy, sz, a] = put(v, i); o.setMatrixAt(i, M.compose(new T.Vector3(x, y, z), q0.setFromAxisAngle(UP, a), new T.Vector3(sx * k, sy * k, sz * k))); }); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; surf.add(o); return o; };
   const needles = painted(true); ['pineA', 'pineB'].forEach((g, e) => many(g, needles, spots.filter((_, i) => i % 2 === e), ([x, h, z, s], i) => [x, h - .04, z, s, s * 1.12, s, i * 2.4]));
-  for (let n = 0; n < 800 && stones.length < 44; n++) { const x = (rnd() - .5) * (W - 1), z = (rnd() - .5) * (D - 1), h = ground(x, z); if (h < -.12 || h > .8 || Math.hypot(x - 4.2, z - 1.5) < 3.5) continue; stones.push([x, h, z, .05 + rnd() * rnd() * .26]); }
+  /* лиственное дерево и куст: ствол и облака мелких листьев */
+  function leaves(clumps, trunk, tone) {
+    const P = [], N = [], C = [], K = [], v = new T.Vector3(), t = new T.Vector3(), b = new T.Vector3();
+    if (trunk) for (let k = 0; k < 9; k++) { const y0 = trunk * k / 9, y1 = trunk * (k + 1) / 9, r0 = .034 * (1 - k / 11), r1 = .034 * (1 - (k + 1) / 11), q = k % 3 === 1 ? .42 : .86; for (let a = 0; a < 6; a++) { const A0 = a * 1.0472, A1 = A0 + 1.0472, e = [[A0, y0, r0], [A1, y1, r1], [A1, y0, r0], [A0, y0, r0], [A0, y1, r1], [A1, y1, r1]]; for (const [an, y, R] of e) { P.push(Math.cos(an) * R, y, Math.sin(an) * R); N.push(Math.cos(an), 0, Math.sin(an)); C.push(q, q * .97, q * .9, 1); K.push(.9, .8, 0); } } }
+    for (const [cx, cy, cz, R, cnt] of clumps) for (let k = 0; k < cnt; k++) {
+      const u = rnd() * 2 - 1, an = rnd() * 6.283, r = Math.pow(rnd(), .4), q = Math.sqrt(1 - u * u); v.set(q * Math.cos(an), u, q * Math.sin(an)); const px = cx + v.x * R * r, py = cy + v.y * R * r * .85, pz = cz + v.z * R * r;
+      t.set(rnd() - .5, rnd() - .5, rnd() - .5).normalize(); b.crossVectors(t, v).normalize(); const sz = .045 + rnd() * .04, f = rnd(), ao = .45 + .55 * r * (.6 + .4 * (u * .5 + .5));
+      for (const [i, j] of [[-1, 0], [1, 0], [0, 1.5]]) { P.push(px + (t.x * i + b.x * j) * sz, py + (t.y * i + b.y * j) * sz, pz + (t.z * i + b.z * j) * sz); N.push(v.x * .8, v.y * .8 + .35, v.z * .8); C.push(tone[0] + f * .10, tone[1] + f * .09, tone[2] + f * .03, 1); K.push(ao, .75, 0); } }
+    const g = new T.BufferGeometry(); for (const [n, a] of [['position', P], ['normal', N], ['color', C], ['aM', K]]) g.setAttribute(n, new T.Float32BufferAttribute(a, n === 'color' ? 4 : 3)); return g;
+  }
+  const leafM = painted(true); leafM.side = T.DoubleSide;
+  const birchA = leaves([[0, 1.42, 0, .2, 70], [.12, 1.18, .05, .27, 120], [-.13, 1.08, -.06, .27, 120], [.05, .9, -.15, .28, 120], [-.04, .82, .16, .27, 110], [.19, .78, -.02, .22, 80], [-.2, .74, .03, .2, 70]], 1.35, [.43, .58, .20]);
+  const birchB = leaves([[.03, 1.6, 0, .17, 60], [-.05, 1.38, .06, .23, 100], [.1, 1.2, -.05, .25, 110], [-.12, 1.02, -.04, .26, 110], [.08, .86, .12, .25, 100], [0, .68, -.1, .2, 70]], 1.5, [.50, .62, .22]);
+  const bush = leaves([[0, .14, 0, .19, 80], [.15, .1, .06, .14, 50], [-.13, .11, -.07, .15, 50]], 0, [.38, .50, .20]);
+  [birchA, birchB].forEach((g, e) => many(g, leafM, leafy.filter((_, i) => i % 2 === e), ([x, h, z, s], i) => [x, h - .03, z, s, s, s, i * 2.4]));
+  many(bush, leafM, bushes, ([x, h, z, s], i) => [x, h - .02, z, s, s, s, i * 1.7]);
+  for (let n = 0; n < 1500 && stones.length < 60; n++) { const x = (rnd() - .5) * (W - 1), z = (rnd() - .5) * (D - 1), h = ground(x, z); const d = shore(x, z); if (h < -.3 || Math.hypot(x - 4.2, z - 1.5) < 3.5 || (d > .5 && rnd() > .08)) continue; stones.push([x, h, z, .04 + rnd() * rnd() * .15]); }
   const rockM = mat('#a59b90', { pat: 6 }); ['rockA', 'rockB'].forEach((g, e) => many(g, rockM, stones.filter((_, i) => i % 2 === e), ([x, h, z, s], i) => [x, h + s * .2, z, s, s * .95, s, x * 7]));
   { /* пучки травы */ const v = [], c = [], n = []; for (let k = 0; k < 5; k++) { const a = k * 1.257, b = a + 1.5, X = Math.cos(a), Z = Math.sin(a), l = .7 + (k % 3) * .2; v.push(Math.cos(b) * .13, 0, Math.sin(b) * .13, -Math.cos(b) * .13, 0, -Math.sin(b) * .13, X * .5, l, Z * .5); n.push(0, 1, 0, 0, 1, 0, 0, 1, 0); c.push(.13, .16, .045, .13, .16, .045, .36, .34, .13); }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(v, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(n, 3)); g.setAttribute('color', new T.Float32BufferAttribute(c, 3));
-    const list = []; for (let k = 0; k < 9000 && list.length < 1500; k++) { const x = (rnd() - .5) * (W - .1), z = (rnd() - .5) * (D - .1), h = ground(x, z), e = noise(x * .9 + 3, z * .9); if (h < 0 || h > .5 || e < .42) continue; const dx = x - HOLE.x, dz = z - HOLE.z, u = -dx * .814 + dz * .581, w = Math.abs(dx * .581 + dz * .814); if (u > -.3 && u < 7 && w < .95) continue; list.push([x, h, z, .06 + rnd() * .09]); }
+    const list = []; for (let k = 0; k < 9000 && list.length < 2200; k++) { const x = (rnd() - .5) * (W - .1), z = (rnd() - .5) * (D - .1), h = ground(x, z), e = noise(x * .9 + 3, z * .9); if (h < 0 || e < .42) continue; const dx = x - HOLE.x, dz = z - HOLE.z, u = -dx * .814 + dz * .581, w = Math.abs(dx * .581 + dz * .814); if (u > -.3 && u < 7 && w < .95) continue; list.push([x, h, z, .06 + rnd() * .09]); }
     const o = many(g, new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, roughness: 1 }), list, ([x, h, z, s], i) => [x, h - .01, z, s, s, s, i]); o.castShadow = false; }
 
   const white = mat('#e6e1d6'), red = mat('#b3161b', { rough: .42 }), black = mat('#26292c', { rough: .6 }), grey = mat('#7b8084', { rough: .7 });
@@ -271,11 +309,11 @@ export async function start(canvas, onTags, { fit = 1.28, still = false, onGrab 
   const ore = new T.Mesh(oreG, mat('#a94f1c', { rough: .55 })); ore.position.set(-.2, -4.5, .2); ore.rotation.z = -.32; scene.add(ore);
   const grid = new T.Group(), GP = []; for (const x of [-3.6, -.4, 2.8]) for (const z of [-2.4, .2, 2.8]) GP.push([x, z]);
   for (const [x, z] of GP) { const o = new T.Mesh(unit, black); o.position.set(x, 0, z); grid.add(o); } scene.add(grid);
-  const flags = new T.Group(); for (const [x, z] of [[-4.8, -2.9], [-.4, 3.2], [1, 1.6], [-1.6, 1.2], [5.9, -3.2], [1.3, -2.6], [-1.7, -2.7]]) { const h = ground(x, z), p = solid(new T.CylinderGeometry(.03, .03, 1.1, 6), black); p.position.set(x, h + .55, z); const f = solid(new T.BoxGeometry(.42, .24, .03), red); f.position.set(x + .22, h + .98, z); flags.add(p, f); } surf.add(flags);
+  const flags = new T.Group(); for (const [x, z] of [[-4.8, -2.9], [-.4, 3.2], [1, 1.6], [-1.6, 1.2], [5.9, -3.2], [1.3, -2.6], [-1.7, -2.7]].map(p => dry(...p))) { const h = ground(x, z), p = solid(new T.CylinderGeometry(.03, .03, 1.1, 6), black); p.position.set(x, h + .55, z); const f = solid(new T.BoxGeometry(.42, .24, .03), red); f.position.set(x + .22, h + .98, z); flags.add(p, f); } surf.add(flags);
 
   /* геодезия: тахеометр, лучи, точки съёмки, оси */
   const ST = new T.Vector3(4.3, .1, 1.7), station = model('station', 1.25); station.position.copy(ST); surf.add(station);
-  const marks = [[-5.7, -1.2], [-2.2, 3.4], [-.5, 1.2], [.9, -3], [3.6, -3.5], [-1.5, -3.8], [5.7, 4.3], [1.2, 4.3]], poles = new T.Group(), rays = [];
+  const marks = [[-5.7, -1.2], [-2.2, 3.4], [-.5, 1.2], [.9, -3], [3.6, -3.5], [-1.5, -3.8], [5.7, 4.3], [1.2, 4.3]].map(p => dry(...p)), poles = new T.Group(), rays = [];
   const eye = ST.clone().add(new T.Vector3(0, 2.52, 0));
   for (const [x, z] of marks) { const h = ground(x, z), p = solid(new T.CylinderGeometry(.03, .03, 1.2, 6), black); p.position.set(x, h + .6, z); const q = solid(new T.SphereGeometry(.13, 12, 8), red); q.position.set(x, h + 1.22, z); poles.add(p, q);
     const v = new T.Vector3(x, h + 1.22, z).sub(eye), o = new T.Mesh(new T.CylinderGeometry(.018, .018, 1, 6).translate(0, .5, 0), new T.MeshBasicMaterial({ color: '#c1171d', transparent: true, depthTest: false })); o.position.copy(eye); o.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), v.clone().normalize()); o.userData.l = v.length(); o.renderOrder = 6; rays.push(o); surf.add(o); } surf.add(poles);
